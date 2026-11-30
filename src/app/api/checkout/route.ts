@@ -566,7 +566,7 @@ async function handleCartCheckout(req: NextRequest, body: CartBody) {
       ? Math.round(((subtotal + sheetFee) * discountPercent) / 100)
       : 0;
   // The delivery charge is added AFTER the discount: the code is a percentage
-  // off the products (and the flat sheet fee), never off the delivery.
+  // off the products (and the sheet fee), never off the delivery.
   const totalCents = Math.max(0, subtotal + sheetFee - discountCents + deliveryCents);
   const total = totalCents / 100;
 
@@ -650,6 +650,7 @@ async function handleCartCheckout(req: NextRequest, body: CartBody) {
               finish: item.custom.finish,
               sizeCm: item.custom.sizeCm,
               stickerCount: item.custom.stickerCount,
+              sheetSize: item.custom.sheetSize,
               stickersPerPack: item.custom.stickersPerPack,
               shape: item.custom.shape,
               whiteOffset: item.custom.whiteOffset,
@@ -662,7 +663,7 @@ async function handleCartCheckout(req: NextRequest, body: CartBody) {
         sheetFee > 0 || deliveryCents > 0
           ? [
               ...(sheetFee > 0
-                ? [{ label: "Kiss cut sheet fee (flat per order)", amountCents: sheetFee }]
+                ? [{ label: "Kiss cut sheet fee", amountCents: sheetFee }]
                 : []),
               ...(deliveryCents > 0
                 ? [
@@ -834,7 +835,7 @@ async function handleCartCheckout(req: NextRequest, body: CartBody) {
       };
     });
 
-    // The flat $3.00 sheet fee is order-level, so it is its own Stripe line.
+    // The sheet fee is order-level, so it is its own Stripe line.
     if (sheetFee > 0) {
       lineItems.push({
         quantity: 1,
@@ -843,7 +844,7 @@ async function handleCartCheckout(req: NextRequest, body: CartBody) {
           unit_amount: sheetFee,
           product_data: {
             name: "Kiss cut sheet fee",
-            description: "Flat $3.00 per order for the kiss-cut sheets.",
+            description: "Sheet fee for the kiss-cut sheets.",
           },
         },
       });
