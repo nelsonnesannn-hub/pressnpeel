@@ -6,9 +6,11 @@ import { stockKeyForEnquiry, stockLine } from "@/lib/stock-keys";
 import {
   formatKissCutUnit,
   formatSGD,
+  isSheetSize,
   kissCutSizeCm,
   kissCutStickerCents,
   kissCutTotalCents,
+  sheetFeeCentsFor,
 } from "@/lib/pricing";
 
 export const runtime = "nodejs";
@@ -88,6 +90,8 @@ export async function POST(req: NextRequest) {
     sizeCm: number;
     finish: string;
     stickerCount: number;
+    sheetSize: string;
+    sheetFeeCents: number;
     perStickerCents: number;
     totalCents: number;
   } | null = null;
@@ -98,10 +102,19 @@ export async function POST(req: NextRequest) {
       1,
       Math.floor(Number(fields.stickerCount ?? fields.quantity ?? 1)) || 1
     );
+    const sheetSize = fields.sheetSize ?? "";
     const perStickerCents = kissCutStickerCents(finish, sizeCm);
-    const totalCents = kissCutTotalCents(finish, sizeCm, stickerCount);
+    const totalCents = kissCutTotalCents(finish, sizeCm, stickerCount, sheetSize);
     if (perStickerCents != null && totalCents != null) {
-      kissCut = { sizeCm, finish, stickerCount, perStickerCents, totalCents };
+      kissCut = {
+        sizeCm,
+        finish,
+        stickerCount,
+        sheetSize,
+        sheetFeeCents: isSheetSize(sheetSize) ? sheetFeeCentsFor(sheetSize) : 0,
+        perStickerCents,
+        totalCents,
+      };
     }
   }
 
@@ -180,7 +193,7 @@ export async function POST(req: NextRequest) {
   if (kissCut) {
     lines.push(
       `<b>Price per sticker</b>: ${formatKissCutUnit(kissCut.perStickerCents)} (${kissCut.sizeCm}cm ${kissCut.finish})`,
-      `<b>Order total</b>: ${formatSGD(kissCut.totalCents / 100)} (${kissCut.stickerCount} sticker${kissCut.stickerCount === 1 ? "" : "s"} + $3.00 sheet fee) — server computed`
+      `<b>Order total</b>: ${formatSGD(kissCut.totalCents / 100)} (${kissCut.stickerCount} sticker${kissCut.stickerCount === 1 ? "" : "s"} + ${formatSGD(kissCut.sheetFeeCents / 100)} ${kissCut.sheetSize} sheet fee) — server computed`
     );
   }
 

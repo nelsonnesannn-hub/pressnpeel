@@ -5,12 +5,18 @@ import { useState } from "react";
 import type { Category, OrderFormConfig, QuoteUploadField } from "@/lib/categories";
 import { VINYL_FINISHES } from "@/lib/categories";
 import {
+  SHEET_SIZES,
   formatKissCutUnit,
   formatSGD,
   kissCutSizeCm,
   kissCutStickerCents,
   kissCutTotalCents,
+  sheetCapacity,
+  sheetFeeCentsFor,
+  smallestSheetFor,
+  type SheetSize,
 } from "@/lib/pricing";
+import SheetTemplate from "./sheet-template";
 import { WHATSAPP_URL } from "./nav";
 
 // 4cm in 0.5cm steps, capped at `max` cm (10cm by default; keychains use 6cm).
@@ -110,6 +116,8 @@ export default function CategoryOrderForm({
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [file, setFile] = useState<File | null>(null);
+  const [designUrl, setDesignUrl] = useState<string | null>(null);
+  const [sheetSize, setSheetSize] = useState<SheetSize>("A6");
   const [vinyl, setVinyl] = useState("");
   const [size, setSize] = useState("4");
   const [shape, setShape] = useState("");
@@ -125,17 +133,32 @@ export default function CategoryOrderForm({
     (!config.sizeShapeItems || config.sizeShapeItems.includes(item));
 
   // Kiss-cut is ordered by the sticker: per-sticker price x sticker count +
-  // a flat $3 sheet fee per order.
+  // the picked sheet size's fee. The stickers must fit on one sheet of the
+  // picked size — otherwise the customer picks a bigger sheet.
   const kissCut = Boolean(config.kissCutPricing);
   const sizeCm = kissCutSizeCm(size);
   const stickerCount = Math.max(1, Math.floor(Number(quantity)) || 1);
+  const sheetFee = sheetFeeCentsFor(sheetSize);
+  const capacity = sheetCapacity(sheetSize, sizeCm);
+  const fitsSheet = stickerCount <= capacity;
+  const smallestFit =
+    kissCut && !fitsSheet ? smallestSheetFor(sizeCm, stickerCount) : null;
   const perStickerCents = kissCut
     ? kissCutStickerCents(vinyl, sizeCm)
     : null;
   const totalCents =
     perStickerCents == null
       ? null
-      : kissCutTotalCents(vinyl, sizeCm, stickerCount);
+      : kissCutTotalCents(vinyl, sizeCm, stickerCount, sheetSize);
+
+  function handleDesignFile(fs: File[]) {
+    const next = fs[0] ?? null;
+    setFile(next);
+    setDesignUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return next ? URL.createObjectURL(next) : null;
+    });
+  }
 
   const itemLabel =
     category.orderItems.find((i) => i.id === item)?.label ??
@@ -176,6 +199,14 @@ export default function CategoryOrderForm({
       setError("Please select a vinyl finish.");
       return;
     }
+    if (kissCut && !fitsSheet) {
+      setError(
+        smallestFit
+          ? `${stickerCount} stickers at ${sizeCm}cm don't fit on one ${sheetSize} sheet (it holds ${capacity}). Pick ${smallestFit} or bigger — or fewer stickers.`
+          : `${stickerCount} stickers at ${sizeCm}cm don't fit on one ${sheetSize} sheet, and even A3 can't hold that many. Use smaller stickers or fewer stickers.`
+      );
+      return;
+    }
     const missing = missingDesignImages();
     if (missing.length > 0) {
       setError(
@@ -208,6 +239,7 @@ export default function CategoryOrderForm({
     if (kissCut) {
       fd.append("kissCut", "1");
       fd.append("stickerCount", String(stickerCount));
+      fd.append("sheetSize", sheetSize);
       if (perStickerCents != null && totalCents != null) {
         fd.append("pricePerSticker", formatKissCutUnit(perStickerCents));
         fd.append("priceTotal", formatSGD(totalCents / 100));
@@ -394,6 +426,50 @@ export default function CategoryOrderForm({
       ) : null}
 
       {kissCut ? (
+        <div className="mb-6">
+          <span className="mb-2 block text-sm font-medium text-slate-300">
+            Sheet size
+          </span>
+          <div className="grid grid-cols-4 gap-2">
+            {SHEET_SIZES.map((s) => (
+              <button
+                type="button"
+                key={s.size}
+                onClick={() => setSheetSize(s.size)}
+                className={`rounded-xl border px-3 py-3 text-center transition-colors ${
+                  sheetSize === s.size
+                    ? "border-[#FFD60A] bg-[#FFD60A]/10"
+                    : "border-slate-700 bg-slate-950/50 hover:border-slate-500"
+                }`}
+              >
+                <span className="block text-sm font-semibold text-white">
+                  {s.size}
+                </span>
+                <span className="mt-0.5 block text-xs text-slate-400">
+                  {formatSGD(s.feeCents / 100)} sheet fee
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className="mt-4 rounded-xl border border-slate-800/70 bg-slate-950/40 p-4">
+            <SheetTemplate
+              sheetSize={sheetSize}
+              stickerCm={sizeCm}
+              count={stickerCount}
+              designUrl={designUrl}
+            />
+          </div>
+          {!fitsSheet ? (
+            <p className="mt-3 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+              {smallestFit
+                ? `${stickerCount} stickers at ${sizeCm}cm don't fit on one ${sheetSize} sheet (it holds ${capacity}). Pick ${smallestFit} or bigger — or fewer stickers.`
+                : `${stickerCount} stickers at ${sizeCm}cm don't fit on one ${sheetSize} sheet, and even A3 can't hold that many. Use smaller stickers or fewer stickers.`}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
+      {kissCut ? (
         <div className="mb-6 rounded-xl border border-[#FFD60A]/30 bg-[#FFD60A]/10 p-5">
           {perStickerCents == null || totalCents == null ? (
             <p className="text-sm text-slate-300">
@@ -403,7 +479,7 @@ export default function CategoryOrderForm({
             <>
               <p className="text-sm text-slate-300">
                 {stickerCount} sticker{stickerCount === 1 ? "" : "s"} ·{" "}
-                {size}cm · {vinyl}
+                {size}cm · {vinyl} · {sheetSize} sheet
               </p>
               <div className="mt-3 flex flex-wrap items-end justify-between gap-2">
                 <p className="text-sm text-slate-400">
@@ -420,7 +496,7 @@ export default function CategoryOrderForm({
                 Total {formatSGD(totalCents / 100)}
               </p>
               <p className="mt-1 text-xs text-slate-500">
-                Includes the $3.00 flat sheet fee per order.
+                Includes the {formatSGD(sheetFee / 100)} {sheetSize} sheet fee.
               </p>
             </>
           )}
@@ -455,7 +531,7 @@ export default function CategoryOrderForm({
         }
         hint="Transparent PNG works best for die-cut"
         files={file ? [file] : []}
-        onChange={(fs) => setFile(fs[0] ?? null)}
+        onChange={handleDesignFile}
         required={designRequired}
       />
       {designRequired ? (
