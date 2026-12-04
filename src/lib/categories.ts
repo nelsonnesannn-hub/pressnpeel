@@ -476,12 +476,12 @@ export const categories: Category[] = [
     slug: "keychains",
     name: "Keychains",
     title: "Keychains",
-    tagline: "NFC & acrylic keychains",
+    tagline: "NFC keychains — tap to open a link",
     description:
-      "Custom keychains made to order in any shape. NFC keychains tap to open a link — no app needed; acrylic keychains are printed in full colour. Tell us your design and we’ll handle the rest.",
-    cardImage: "/images/keychains-lifestyle.jpg",
+      "Custom NFC keychains made to order in any shape. Tap any phone on the chip to open a link — no app needed; just supply the link. Tell us your design and we’ll handle the rest.",
+    cardImage: "/images/work/keychains/18.jpg",
     samplesIntro:
-      "NFC keychains $5.10 each (4cm x 4cm, min 1) · Acrylic keychains $4.20 each (5cm x 5cm, min 1).",
+      "NFC keychains $5.10 each (4cm x 4cm, min 1).",
     samples: [
       {
         src: "/images/work/keychains/07.jpg",
@@ -490,32 +490,15 @@ export const categories: Category[] = [
         orderHref: buyHref("nfc-keychains"),
       },
       {
-        src: "/images/work/keychains/04.jpg",
-        caption: "Acrylic Keychains — 5cm x 5cm · any shape",
-        priceLabel: `${formatSGD(product("acrylic-keychains").price)} each`,
-        orderHref: buyHref("acrylic-keychains"),
-      },
-      {
-        src: "/images/work/keychains/01.jpg",
-        caption: "Gold jellyfish keychain",
-      },
-      { src: "/images/work/keychains/08.jpg", caption: "Silver jellyfish keychain" },
-      { src: "/images/work/keychains/09.jpg", caption: "Blue jellyfish keychain" },
-      {
-        src: "/images/work/keychains/10.jpg",
-        caption: "Sea-creature keychain collection",
-      },
-      {
         src: "/images/work/keychains/18.jpg",
         caption: "NFC keychains — tap to open a link",
       },
     ],
-    orderTitle: "Order Custom Keychains",
+    orderTitle: "Order NFC Keychains",
     orderSubtitle:
       "Upload your artwork and tell us the quantity. NFC link setup is included — just supply the link.",
     orderItems: [
       { id: "nfc", label: "NFC keychain (4cm x 4cm)" },
-      { id: "other", label: "Other custom keychain" },
     ],
     form: {
       sizeShape: true,
@@ -629,4 +612,20 @@ export const categories: Category[] = [
 
 export function categoryBySlug(slug: string): Category | undefined {
   return categories.find((c) => c.slug === slug);
+}
+
+/**
+ * Categories a customer can actually buy from right now. A category is
+ * hidden when it is flagged comingSoon or its order form is off
+ * (orderable: false). The data stays in place — flip the flags back to
+ * bring a category back, and every public list picks it up again.
+ */
+export const visibleCategories = categories.filter(
+  (c) => !c.comingSoon && c.orderable !== false
+);
+
+/** True when a category is hidden from customers (coming soon / not orderable). */
+export function isHiddenCategory(slug: string): boolean {
+  const c = categories.find((x) => x.slug === slug);
+  return Boolean(c && (c.comingSoon || c.orderable === false));
 }

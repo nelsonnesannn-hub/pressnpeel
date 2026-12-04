@@ -30,8 +30,8 @@ const SECTION_ENQUIRE: Record<string, { label: string; href: string }> = {
 
 const PAGE_ENQUIRE: Record<string, { label: string; href: string }> = {
   keychains: {
-    label: ENQUIRE_LABELS.acrylicKeychains,
-    href: ENQUIRE_LINKS.acrylicKeychains,
+    label: ENQUIRE_LABELS.nfcKeychains,
+    href: ENQUIRE_LINKS.nfcKeychains,
   },
   "printable-vinyl": {
     label: ENQUIRE_LABELS.printableVinyl,

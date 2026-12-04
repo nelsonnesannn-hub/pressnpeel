@@ -12,6 +12,7 @@ import EnquireButton from "@/components/enquire-button";
 import { ENQUIRE_LINKS } from "@/lib/enquire";
 import { workGroups } from "@/lib/work";
 import { videoGroups } from "@/lib/videos";
+import { isHiddenCategory } from "@/lib/categories";
 
 /* ------------------------------------------------------------------ */
 /*  Press N Peel — home page                                          */
@@ -21,6 +22,11 @@ import { videoGroups } from "@/lib/videos";
 // Landing-page B2B pull — hidden for now (Nelson will decide later).
 // The JSX and the /b2b route are untouched; flip to true to bring it back.
 const SHOW_B2B_PULL = false;
+
+// Coaster packs (Laser) — hidden for now, same pattern as the B2B pull.
+// The section JSX and the /products/laser route are untouched; flip to
+// true to bring them back.
+const SHOW_COASTER_PACKS = false;
 
 const BRONZE = "#FFD60A";
 const BRONZE_LIGHT = "#FACC15";
@@ -97,8 +103,8 @@ const SECTIONS: Section[] = [
     id: "keychains",
     title: "Keychains",
     subtitle:
-      "NFC keychains that tap to open a link, and acrylic keychains in any shape.",
-    image: "/images/keychains-lifestyle.jpg",
+      "NFC keychains that tap to open a link — no app needed.",
+    image: "/images/work/keychains/18.jpg",
     href: "/products/keychains",
     enquire: ENQUIRE_LINKS.nfcKeychains,
   },
@@ -209,8 +215,8 @@ export default function HomePage() {
               </h1>
 
               <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-slate-400 sm:text-xl lg:mx-0">
-                Premium custom stickers, vinyl decals, heat transfer prints, and
-                safety signs — manufactured to your exact shape, material, and
+                Premium custom stickers and labels, printable vinyl sheets,
+                and keychains — manufactured to your exact shape, material, and
                 quantity. No templates, no limits.
               </p>
 
@@ -298,12 +304,12 @@ export default function HomePage() {
               Everything We Print
             </h2>
             <p className="mx-auto mt-3 max-w-2xl text-slate-400">
-              Six product lines, printed and cut to order — choose a category to
+              Three product lines, printed and cut to order — choose a category to
               see samples and start an order.
             </p>
           </div>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {SECTIONS.map((s) => (
+            {SECTIONS.filter((s) => !isHiddenCategory(s.id)).map((s) => (
               <div
                 key={s.id}
                 className="group relative flex flex-col rounded-2xl border border-slate-800/70 bg-slate-900/40 p-5 transition-all hover:border-[#FFD60A]/40 hover:bg-slate-900/70 hover:shadow-lg"
@@ -456,6 +462,8 @@ export default function HomePage() {
           ============================================================= */}
       <CategoryShowcase />
 
+      {SHOW_COASTER_PACKS ? (
+        <>
       {/* =============================================================
           COMING SOON — COASTER PACKS
           ============================================================= */}
@@ -517,6 +525,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+        </>
+      ) : null}
 
       {/* =============================================================
           HOW IT WORKS
@@ -700,7 +710,7 @@ export default function HomePage() {
           </p>
           <div className="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
             <Link
-              href="/custom"
+              href="/order"
               className="inline-flex w-full items-center justify-center gap-2 rounded-xl px-8 py-3.5 text-base font-semibold text-slate-950 shadow-lg transition-transform hover:scale-[1.03] sm:w-auto"
               style={{ backgroundColor: BRONZE }}
             >

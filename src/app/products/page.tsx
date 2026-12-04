@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { products } from "@/lib/catalog";
-import { categories, categoryBadge } from "@/lib/categories";
+import { visibleCategories, categoryBadge } from "@/lib/categories";
 import { formatSGD } from "@/lib/pricing";
 import AddToCartButton from "@/components/add-to-cart-button";
 
 export const metadata = {
   title: "Products | Press N Peel",
   description:
-    "Press N Peel product categories — stickers and labels, printable vinyl sheets, vinyl decals & HTV, keychains, laser-engraved coasters, and signs. Browse samples and order custom on each page.",
+    "Press N Peel product categories — stickers and labels, printable vinyl sheets, and keychains. Browse samples and order custom on each page.",
 };
 
 export default function ProductsPage() {
@@ -20,13 +20,13 @@ export default function ProductsPage() {
           Our Products
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-lg text-slate-400">
-          Six product categories — browse the samples and order custom on each
+          Three product categories — browse the samples and order custom on each
           category page.
         </p>
       </div>
 
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {categories.map((category) => (
+        {visibleCategories.map((category) => (
           <Link
             key={category.slug}
             href={`/products/${category.slug}`}
