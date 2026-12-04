@@ -108,6 +108,18 @@ export default function AboutPage() {
           </div>
         </article>
       </div>
+      <div className="mx-auto mt-16 max-w-3xl rounded-2xl border border-slate-800/70 bg-slate-900/40 p-8 text-center">
+        <h2 className="text-xl font-bold text-white">Business details</h2>
+        <p className="mt-4 text-sm leading-relaxed text-slate-400">
+          Press N Peel is a registered business in Singapore — UEN
+          53510880W. We work to order, so there is no shop to visit and no
+          address listed.
+        </p>
+        <p className="mt-2 text-sm leading-relaxed text-slate-400">
+          Contact hours: 9 AM – 9 PM. Prices are in SGD. We are not
+          GST-registered, so no GST is charged.
+        </p>
+      </div>
     </div>
   );
 }

@@ -11,7 +11,7 @@ const CHANNELS = [
   {
     title: "WhatsApp",
     detail: "+65 8944 7338",
-    hint: "Fastest — we usually reply within the hour during working hours.",
+    hint: "Fastest — we usually reply within the hour during contact hours (9 AM – 9 PM).",
     href: WHATSAPP_URL,
     external: true,
     cta: "Chat on WhatsApp",
@@ -89,6 +89,15 @@ export default function ContactPage() {
             </Link>
           );
         })}
+      </div>
+
+      <div className="mt-8 rounded-2xl border border-slate-800/70 bg-slate-900/40 p-6 text-center text-sm leading-relaxed text-slate-400">
+        <span className="font-semibold text-white">UEN:</span> 53510880W
+        <span className="mx-2 text-slate-600">·</span>
+        <span className="font-semibold text-white">Contact hours:</span> 9 AM
+        – 9 PM
+        <span className="mx-2 text-slate-600">·</span>
+        Prices in SGD — not GST-registered, so no GST is charged.
       </div>
 
       <div className="mt-12 rounded-2xl border border-slate-800/70 bg-slate-900/40 p-8 sm:p-10">
