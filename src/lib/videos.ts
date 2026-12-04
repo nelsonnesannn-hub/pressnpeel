@@ -27,6 +27,7 @@ export const videoGroups: VideoGroup[] = [
   {
     id: "process",
     title: "Print & Cut Process",
+    hidden: true,
     items: [
       v(
         "20260610_002948",
@@ -84,6 +85,7 @@ export const videoGroups: VideoGroup[] = [
   {
     id: "materials",
     title: "Materials",
+    hidden: true,
     items: [
       v("20261106_195928", "Gold vinyl", "Gold printable vinyl sheet."),
       v(
@@ -140,6 +142,7 @@ export const videoGroups: VideoGroup[] = [
   {
     id: "pnp",
     title: "Press N Peel — Shop Clips",
+    hidden: true,
     items: [
       v(
         "20261115_200611",
