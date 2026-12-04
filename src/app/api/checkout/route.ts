@@ -35,7 +35,7 @@ import {
 } from "@/lib/stock-keys";
 import { archiveDesign } from "@/lib/designs";
 
-const WHATSAPP_URL = "https://wa.me/6587674511";
+const WHATSAPP_URL = "https://wa.me/6589447338";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

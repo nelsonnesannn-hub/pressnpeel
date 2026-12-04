@@ -6,7 +6,7 @@ import CartDrawer from "./cart-drawer";
 export const BRONZE = "#FFD60A";
 export const BRONZE_LIGHT = "#FACC15";
 
-export const WHATSAPP_URL = "https://wa.me/6587674511";
+export const WHATSAPP_URL = "https://wa.me/6589447338";
 export const EMAIL = "nelsonnesan.nn@gmail.com";
 
 // The Products dropdown lists the six shop categories, so it is rendered
@@ -237,7 +237,7 @@ export function Footer() {
               className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-300 transition-colors hover:text-emerald-200"
             >
               <WhatsAppIcon className="h-4 w-4" />
-              +65 8767 4511
+              +65 8944 7338
             </a>
             <a
               href={`mailto:${EMAIL}`}
