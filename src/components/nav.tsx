@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { categories, type Category } from "@/lib/categories";
+import { visibleCategories } from "@/lib/categories";
 import CartIcon from "./cart-icon";
 import CartDrawer from "./cart-drawer";
 
@@ -9,25 +9,24 @@ export const BRONZE_LIGHT = "#FACC15";
 export const WHATSAPP_URL = "https://wa.me/6589447338";
 export const EMAIL = "nelsonnesan.nn@gmail.com";
 
-// The Products dropdown lists the six shop categories, so it is rendered
+// The Products dropdown lists the shop categories, so it is rendered
 // separately from the plain links.
 //
 // NAV_LINKS are the plain top-nav links. They are also used by the footer,
 // so a link taken out of the top bar can be kept in the footer by listing it
 // in FOOTER_ONLY_LINKS.
 //
-// "Signs & Labels" (/b2b) and "Custom Upload" (/custom) were removed from the
-// top nav and the mobile menu (owner decision, Nov 2026): the upload option is
-// already in every product page's order form, and Signs & Labels sits under
-// Products. They stay in FOOTER_ONLY_LINKS so the pages remain reachable.
+// "Custom Upload" (/custom) was merged into /order (Dec 2026) and "Signs &
+// Labels" (/b2b) is hidden while signs are coming soon — both stay out of
+// the top nav and the mobile menu. The order page is already in every
+// product page's order form and in the header's Start Order button.
 export const NAV_LINKS = [
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];
 
 const FOOTER_ONLY_LINKS = [
-  { href: "/custom", label: "Custom Upload" },
-  { href: "/b2b", label: "Signs & Labels" },
+  { href: "/order", label: "Order" },
   { href: "/refund-policy", label: "Refund Policy" },
   { href: "/privacy-policy", label: "Privacy Policy" },
 ];
@@ -38,11 +37,10 @@ const FOOTER_LINKS = [
   ...FOOTER_ONLY_LINKS,
 ];
 
-// The Products dropdown lists all six shop categories; coming-soon ones are
-// badged so customers can still reach their pages. A category is coming soon
-// when it is flagged comingSoon or its order form is off (orderable: false).
-const isComingSoon = (c: Category) => c.comingSoon || c.orderable === false;
-const NAV_CATEGORIES = categories;
+// The Products dropdown lists the categories a customer can actually buy
+// from. Coming-soon categories are hidden entirely (see visibleCategories
+// in lib/categories) — no badge, no link — until Nelson brings them back.
+const NAV_CATEGORIES = visibleCategories;
 
 function WhatsAppIcon({ className }: { className?: string }) {
   return (
@@ -71,7 +69,7 @@ export function Header() {
         </Link>
 
         <ul className="hidden items-center gap-6 text-sm font-medium text-slate-300 lg:flex">
-          {/* Products dropdown — the six shop categories */}
+          {/* Products dropdown — the shop categories */}
           <li className="group relative">
             <Link
               href="/products"
@@ -102,11 +100,6 @@ export function Header() {
                   >
                     <span className="block text-sm font-medium text-white">
                       {category.name}
-                      {isComingSoon(category) ? (
-                        <span className="ml-2 rounded-full border border-[#FFD60A]/40 bg-[#FFD60A]/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#FFD60A]">
-                          Coming soon
-                        </span>
-                      ) : null}
                     </span>
                     <span className="mt-0.5 block text-xs leading-relaxed text-slate-400">
                       {category.tagline}
@@ -162,11 +155,6 @@ export function Header() {
                       className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-slate-900 hover:text-white"
                     >
                       {category.name}
-                      {isComingSoon(category) ? (
-                        <span className="ml-2 rounded-full border border-[#FFD60A]/40 bg-[#FFD60A]/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#FFD60A]">
-                          Coming soon
-                        </span>
-                      ) : null}
                     </Link>
                   </li>
                 ))}

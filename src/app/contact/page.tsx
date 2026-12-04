@@ -101,7 +101,7 @@ export default function ContactPage() {
             },
             {
               q: "How long does an order take?",
-              a: "Most jobs are printed and cut within 2–4 working days after you approve the proof. Larger or specialty runs may take longer — we'll confirm the timeline with your order.",
+              a: "Most jobs are printed and cut within 1 week after you approve the proof — up to 2 weeks if there are delays. Larger or specialty runs may take longer — we'll confirm the timeline with your order.",
             },
             {
               q: "Can I send my own design?",

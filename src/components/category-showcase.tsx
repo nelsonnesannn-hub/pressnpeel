@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { categories } from "@/lib/categories";
+import { isHiddenCategory } from "@/lib/categories";
 
 // Landing-page category showcase: real recent work, each photo labelled with
 // its category and what it is for. Clicking a card opens that category's
-// custom order form.
+// custom order form. Coming-soon categories are hidden entirely — only
+// orderable work shows here.
 const ITEMS = [
   {
     src: "/images/work/eaispire/01.jpg",
@@ -90,10 +91,7 @@ export default function CategoryShowcase() {
         </div>
 
         <div className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4">
-          {ITEMS.map((item) => {
-            const category = categories.find((c) => c.slug === item.slug);
-            const comingSoon =
-              category?.comingSoon || category?.orderable === false;
+          {ITEMS.filter((item) => !isHiddenCategory(item.slug)).map((item) => {
             return (
               <Link
                 key={item.src}
@@ -120,21 +118,13 @@ export default function CategoryShowcase() {
                     {item.purpose}
                   </span>
                   <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-slate-200">
-                    {comingSoon ? (
-                      <span className="rounded-full border border-[#FFD60A]/40 bg-[#FFD60A]/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#FFD60A]">
-                        Coming soon
-                      </span>
-                    ) : (
-                      <>
-                        Order
-                        <span
-                          className="transition-transform group-hover:translate-x-0.5"
-                          aria-hidden
-                        >
-                          →
-                        </span>
-                      </>
-                    )}
+                    Order
+                    <span
+                      className="transition-transform group-hover:translate-x-0.5"
+                      aria-hidden
+                    >
+                      →
+                    </span>
                   </span>
                 </span>
               </Link>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { products } from "@/lib/catalog";
-import { categories, categoryBySlug } from "@/lib/categories";
+import { categories, categoryBySlug, isHiddenCategory } from "@/lib/categories";
 import CategoryPage from "@/components/category-page";
 import ProductDetail from "./product-detail";
 
@@ -44,9 +44,14 @@ export default async function ProductOrCategoryPage({
 }) {
   const { slug } = await params;
 
-  // The six shop categories own these URLs.
+  // The shop categories own these URLs. Coming-soon categories are hidden —
+  // a direct visit sends the customer to the products list instead of a
+  // "coming soon" page.
   const category = categoryBySlug(slug);
-  if (category) return <CategoryPage category={category} />;
+  if (category) {
+    if (isHiddenCategory(slug)) redirect("/products");
+    return <CategoryPage category={category} />;
+  }
 
   const product = products.find((p) => p.slug === slug);
   if (!product) notFound();

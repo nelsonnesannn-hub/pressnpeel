@@ -200,11 +200,11 @@ function OrderForm({ stripeReady }: Props) {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-16">
+    <div className="mx-auto max-w-3xl">
       <div className="mb-10 text-center">
-        <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl">
-          Place Your Order
-        </h1>
+        <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+          Fixed-price products
+        </h2>
         <p className="mx-auto mt-4 max-w-xl text-lg text-slate-400">
           Tell us what you need, confirm the price, and pay securely with
           Stripe.
@@ -624,7 +624,7 @@ function OrderForm({ stripeReady }: Props) {
       <p className="mt-3 text-center text-xs text-slate-500">
         Prefer to send a design first?{" "}
         <Link
-          href="/custom"
+          href="#custom-orders"
           className="text-slate-400 underline-offset-2 hover:underline"
         >
           Upload your artwork

@@ -630,3 +630,19 @@ export const categories: Category[] = [
 export function categoryBySlug(slug: string): Category | undefined {
   return categories.find((c) => c.slug === slug);
 }
+
+/**
+ * Categories a customer can actually buy from right now. A category is
+ * hidden when it is flagged comingSoon or its order form is off
+ * (orderable: false). The data stays in place — flip the flags back to
+ * bring a category back, and every public list picks it up again.
+ */
+export const visibleCategories = categories.filter(
+  (c) => !c.comingSoon && c.orderable !== false
+);
+
+/** True when a category is hidden from customers (coming soon / not orderable). */
+export function isHiddenCategory(slug: string): boolean {
+  const c = categories.find((x) => x.slug === slug);
+  return Boolean(c && (c.comingSoon || c.orderable === false));
+}

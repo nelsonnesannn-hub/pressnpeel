@@ -4,13 +4,15 @@ import type { ProductRow } from "@/lib/catalog";
 import AddToCartButton from "@/components/add-to-cart-button";
 
 // Where a made-to-order (non-buyable) product sends its quote request.
-// Buyable products use the Stripe checkout instead.
+// Buyable products use the Stripe checkout instead. Everything goes to the
+// single order page — the old per-category quote links are gone with the
+// coming-soon categories.
 const QUOTE_HREF: Record<string, string> = {
-  signs: "/products/signs#order",
-  "vinyl-decals": "/products/vinyl-decals",
+  signs: "/order",
+  "vinyl-decals": "/order",
   "printable-vinyl": "/products/printable-vinyl#order",
   keychains: "/products/keychains#order",
-  laser: "/products/laser",
+  laser: "/order",
 };
 
 export default async function ProductDetail({
@@ -32,7 +34,7 @@ export default async function ProductDetail({
   const selectedPrice = selectedOption.price;
   const finishHref = (id: string) =>
     `/products/${product.slug}?option=${encodeURIComponent(id)}`;
-  const quoteHref = QUOTE_HREF[product.category] ?? "/custom";
+  const quoteHref = QUOTE_HREF[product.category] ?? "/order";
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-16">
@@ -187,7 +189,7 @@ export default async function ProductDetail({
                 Start an Order
               </Link>
               <Link
-                href="/custom"
+                href="/order#custom-orders"
                 className="inline-flex items-center gap-2 rounded-xl border border-slate-700 px-7 py-3.5 text-base font-medium text-slate-300 transition-colors hover:bg-slate-900/60 hover:text-white"
               >
                 Make It Custom
