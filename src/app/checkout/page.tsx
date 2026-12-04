@@ -212,7 +212,7 @@ function CheckoutInner() {
       // once the payment is confirmed, so a customer who returns from Stripe
       // without paying keeps every item and total exactly as it was.
       if (!data.stripeReady || !data.url) {
-        router.push(data.whatsappUrl || "https://wa.me/6587674511");
+        router.push(data.whatsappUrl || "https://wa.me/6589447338");
         return;
       }
       window.location.href = data.url;

@@ -10,7 +10,7 @@ export const metadata = {
 const CHANNELS = [
   {
     title: "WhatsApp",
-    detail: "+65 8767 4511",
+    detail: "+65 8944 7338",
     hint: "Fastest — we usually reply within the hour during working hours.",
     href: WHATSAPP_URL,
     external: true,
