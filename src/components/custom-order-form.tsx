@@ -393,10 +393,10 @@ export default function CustomOrderForm({
           </p>
           <p className="mt-1 text-xs text-slate-500">
             {type === "kiss-cut"
-              ? `Includes the ${formatCents(sheetFee)} ${sheetSize} sheet fee. $0.20 per sticker, same for every vinyl.`
+              ? `Includes the ${formatCents(sheetFee)} ${sheetSize} sheet fee. SGD $0.20 per sticker, same for every vinyl.`
               : type === "die-cut"
               ? "Per-sticker price x sticker count."
-              : "Includes $1.50 per pack for the printed backing."}
+              : "Includes SGD $1.50 per pack for the printed backing."}
           </p>
         </div>
       ) : type !== "kiss-cut" ? (

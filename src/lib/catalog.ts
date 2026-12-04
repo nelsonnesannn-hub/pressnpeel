@@ -112,7 +112,7 @@ export const products: ProductRow[] = [
     slug: "nfc-keychains",
     category: "keychains",
     description:
-      "Acrylic NFC keychain, 4cm x 4cm. Tap any phone on the chip to open a social-media link — no app needed. Link setup is included — just supply the link you want the keychain to open. Printed in any shape with your design.",
+      "Acrylic NFC keychain. Tap any phone on the chip to open a social-media link — no app needed. Link setup is included — just supply the link you want the keychain to open. Printed in any shape with your design.",
     material: "acrylic + NFC chip",
     cut_type: "die-cut",
     min_qty: 1,

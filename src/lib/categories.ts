@@ -261,7 +261,8 @@ export const categories: Category[] = [
       {
         id: "kiss-cut",
         title: "Kiss cut",
-        blurb: "Sticker sheets with peelable stickers, used as labels.",
+        blurb:
+          "Sticker sheets with peelable stickers, used as labels. SGD $0.20 per sticker + a sheet fee — A6 SGD $2.55, A5 SGD $3.45, A4 SGD $4.55, A3 SGD $6.50. Same price for every vinyl.",
         samples: [
           {
             src: "/images/kiss-cut-sample-shazana-shaik.jpg",
@@ -290,7 +291,8 @@ export const categories: Category[] = [
       {
         id: "die-cut",
         title: "Die cut",
-        blurb: "Die-cut stickers cut to the exact shape of your design.",
+        blurb:
+          "Die-cut stickers cut to the exact shape of your design. Per sticker at 5cm: matte SGD $0.70, glossy SGD $0.90, reflective SGD $1.10, holographic SGD $1.35 — plus SGD $0.05 per cm over 5cm.",
         samples: [
           {
             src: "/images/die-cut-sample-pressnpeel-holographic.jpg",
@@ -481,11 +483,11 @@ export const categories: Category[] = [
       "Custom NFC keychains made to order in any shape. Tap any phone on the chip to open a link — no app needed; just supply the link. Tell us your design and we’ll handle the rest.",
     cardImage: "/images/work/keychains/18.jpg",
     samplesIntro:
-      "NFC keychains $5.10 each (4cm x 4cm, min 1).",
+      "NFC keychains from SGD $5.10 each (4–6cm, min 1). SGD $5.10 at 4cm, +SGD $0.50 per size up.",
     samples: [
       {
         src: "/images/work/keychains/07.jpg",
-        caption: "NFC Keychains — 4cm x 4cm · tap to open a link",
+        caption: "NFC Keychains — tap to open a link",
         priceLabel: `${formatSGD(product("nfc-keychains").price)} each`,
         orderHref: buyHref("nfc-keychains"),
       },
@@ -498,7 +500,7 @@ export const categories: Category[] = [
     orderSubtitle:
       "Upload your artwork and tell us the quantity. NFC link setup is included — just supply the link.",
     orderItems: [
-      { id: "nfc", label: "NFC keychain (4cm x 4cm)" },
+      { id: "nfc", label: "NFC keychain" },
     ],
     form: {
       sizeShape: true,

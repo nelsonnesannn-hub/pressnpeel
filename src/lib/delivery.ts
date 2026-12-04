@@ -124,10 +124,10 @@ export const DELIVERY_TERMS_SHORT = [
 
 /** The pricing rules, spelled out on the checkout page. */
 export const DELIVERY_RULES = [
-  "Stickers and labels (counted in pieces): $2.25 delivery under 300 pieces — free at 300+ pieces. Keychains don't count toward the 300-piece threshold.",
-  "Printable vinyl sheets (counted in packs of 20 A4 sheets): free at 6+ packs — $2.25 for 5 or fewer packs.",
+  "Stickers and labels (counted in pieces): SGD $2.25 delivery under 300 pieces — free at 300+ pieces. Keychains don't count toward the 300-piece threshold.",
+  "Printable vinyl sheets (counted in packs of 20 A4 sheets): free at 6+ packs — SGD $2.25 for 5 or fewer packs.",
   "Mixed orders keep the vinyl on its own 6-pack rule. Free when either threshold is met.",
-  "Urgent next-day delivery is for vinyl sheets only, and adds $2.25.",
+  "Urgent next-day delivery is for vinyl sheets only, and adds SGD $2.25.",
 ] as const;
 
 /** Label for the delivery line in the cart / checkout totals. */

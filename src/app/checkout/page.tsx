@@ -484,7 +484,7 @@ function CheckoutInner() {
                     </span>
                   </span>
                   <span className="mt-0.5 block text-xs text-slate-500">
-                    Vinyl sheets only. Adds $2.25 to the delivery total.
+                    Vinyl sheets only. Adds SGD $2.25 to the delivery total.
                   </span>
                 </span>
               </label>

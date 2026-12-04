@@ -10,6 +10,7 @@ import {
   formatSGD,
   kissCutSizeCm,
   kissCutTotalCents,
+  nfcKeychainUnitCents,
   sheetFeeCentsFor,
   type SheetSize,
 } from "@/lib/pricing";
@@ -139,6 +140,15 @@ export default function CategoryOrderForm({
     ? kissCutTotalCents(stickerCount, sheetSize)
     : null;
 
+  // NFC keychains are priced by size: $5.10 at 4cm, +$0.50 per 0.5cm step
+  // (Nelson, 4 Dec 2026). The total is quantity x the size's unit price.
+  const isKeychain = category.slug === "keychains";
+  const keychainUnitCents = isKeychain ? nfcKeychainUnitCents(sizeCm) : null;
+  const keychainTotalCents =
+    keychainUnitCents != null
+      ? Math.round(keychainUnitCents * stickerCount)
+      : null;
+
   const itemLabel =
     category.orderItems.find((i) => i.id === item)?.label ??
     category.orderItems[0]?.label ??
@@ -215,6 +225,10 @@ export default function CategoryOrderForm({
         fd.append("pricePerSticker", formatSGD(KISS_CUT_PER_STICKER_CENTS / 100));
         fd.append("priceTotal", formatSGD(totalCents / 100));
       }
+    }
+    if (isKeychain && keychainTotalCents != null && keychainUnitCents != null) {
+      fd.append("pricePerUnit", formatSGD(keychainUnitCents / 100));
+      fd.append("priceTotal", formatSGD(keychainTotalCents / 100));
     }
     if (config.whiteOffset) fd.append("whiteOffset", whiteOffset ? "Yes" : "No");
     fd.append("notes", notes);
@@ -362,7 +376,11 @@ export default function CategoryOrderForm({
                 : DEFAULT_SIZE_OPTIONS
               ).map((s) => (
                 <option key={s} value={s}>
-                  {s}cm
+                  {isKeychain
+                    ? `${s}cm — ${formatSGD(
+                        nfcKeychainUnitCents(Number.parseFloat(s)) / 100
+                      )}`
+                    : `${s}cm`}
                 </option>
               ))}
             </select>
@@ -462,7 +480,33 @@ export default function CategoryOrderForm({
           </p>
           <p className="mt-1 text-xs text-slate-500">
             Includes the {formatSGD(sheetFee / 100)} {sheetSize} sheet fee.
-            $0.20 per sticker, same for every vinyl.
+            SGD $0.20 per sticker, same for every vinyl.
+          </p>
+        </div>
+      ) : null}
+
+      {isKeychain && keychainTotalCents != null && keychainUnitCents != null ? (
+        <div className="mb-6 rounded-xl border border-[#FFD60A]/30 bg-[#FFD60A]/10 p-5">
+          <p className="text-sm text-slate-300">
+            {stickerCount} keychain{stickerCount === 1 ? "" : "s"} · {size}cm
+          </p>
+          <div className="mt-3 flex flex-wrap items-end justify-between gap-2">
+            <p className="text-sm text-slate-400">
+              <span className="text-lg font-semibold text-white">
+                {formatSGD(keychainUnitCents / 100)}
+              </span>{" "}
+              per keychain
+            </p>
+            <p className="text-sm text-slate-400">
+              {stickerCount} keychain{stickerCount === 1 ? "" : "s"}
+            </p>
+          </div>
+          <p className="mt-2 text-2xl font-bold text-[#FFD60A]">
+            Total {formatSGD(keychainTotalCents / 100)}
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            SGD $5.10 at 4cm, +SGD $0.50 per size up — 4.5cm SGD $5.60, 5cm
+            SGD $6.10, 5.5cm SGD $6.60, 6cm SGD $7.10.
           </p>
         </div>
       ) : null}

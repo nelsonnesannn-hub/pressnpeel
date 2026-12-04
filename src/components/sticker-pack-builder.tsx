@@ -163,7 +163,9 @@ export default function StickerPackBuilder({
   }, [addKind, countNum, sheetSize, finish, sizeCm]);
 
   // All-in pack total: items (sheet fees included) + the $1.50 pack fee
-  // once, times the number of packs.
+  // once, times the number of packs. No total on an empty pack — the
+  // $1.50 fee is added at the end, once the customer has picked their
+  // items (Nelson, 4 Dec 2026).
   const itemsTotalCents = useMemo(() => {
     let sum = 0;
     for (const { item } of items) {
@@ -174,7 +176,7 @@ export default function StickerPackBuilder({
     return sum;
   }, [items]);
   const packTotalCents =
-    itemsTotalCents === null
+    items.length === 0 || itemsTotalCents === null
       ? null
       : packsNum * (itemsTotalCents + PACK_FEE_CENTS);
 
@@ -344,7 +346,7 @@ export default function StickerPackBuilder({
       <p className="mb-6 text-sm leading-relaxed text-slate-400">
         Build your pack — add die-cut stickers and kiss-cut sheets, as many
         as you like. One pack, one price: every item at its own rate, plus a
-        $1.50 pack fee once.
+        SGD $1.50 pack fee once.
       </p>
 
       {/* Items already in the pack */}
@@ -562,7 +564,7 @@ export default function StickerPackBuilder({
                   <span className="text-slate-500">
                     {" "}
                     — {formatCents(sheetFeeCentsFor(sheetSize))} sheet fee +{" "}
-                    {countNum} × $0.20
+                    {countNum} × SGD $0.20
                   </span>
                 ) : (
                   <span className="text-slate-500">
@@ -631,7 +633,7 @@ export default function StickerPackBuilder({
           <span className="text-sm text-slate-300">
             {items.length === 0
               ? "Your pack total"
-              : `${items.length} item${items.length === 1 ? "" : "s"} + $1.50 pack fee${
+              : `${items.length} item${items.length === 1 ? "" : "s"} + SGD $1.50 pack fee${
                   packsNum > 1 ? ` × ${packsNum} packs` : ""
                 }`}
           </span>
@@ -640,8 +642,9 @@ export default function StickerPackBuilder({
           </span>
         </div>
         <p className="mt-1 text-xs text-slate-500">
-          Includes the $1.50 pack fee once per pack. Kiss-cut sheet fees are
-          already inside the item prices above.
+          {items.length === 0
+            ? "Pack fee is SGD $1.50 per pack, added at the end once you've added your items."
+            : "Includes the SGD $1.50 pack fee once per pack. Kiss-cut sheet fees are already inside the item prices above."}
         </p>
         <button
           type="button"
