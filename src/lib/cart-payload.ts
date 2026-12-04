@@ -1,7 +1,7 @@
 // Shared cart-checkout payload — used by the checkout page (client) and the
 // /api/checkout route (server). The server rebuilds every price from these
 // fields; the client's totals are display-only and never trusted.
-import type { CartItem } from "./cart";
+import type { CartItem, PackItem } from "./cart";
 
 export type CartUpload = {
   name: string;
@@ -28,6 +28,10 @@ export type CartItemPayload = {
     finish: string;
     sizeCm: number;
     stickerCount: number;
+    /** Kiss cut only — the sheet size the customer picked (sets the fee). */
+    sheetSize?: string;
+    /** Sticker packs only — the items inside the pack. */
+    packItems?: PackItem[];
     stickersPerPack?: number;
     shape?: string;
     whiteOffset?: boolean;
@@ -38,8 +42,9 @@ export type CartItemPayload = {
 
 export type CartCheckoutPayload = {
   items: CartItemPayload[];
-  /** item.id -> upload token issued by /api/upload. */
-  uploadTokens: Record<string, string>;
+  /** item.id -> upload token(s) issued by /api/upload. One token per staged
+      design file, so an item with several designs carries several tokens. */
+  uploadTokens: Record<string, string | string[]>;
   customer: {
     name: string;
     email: string;
@@ -75,6 +80,8 @@ export function toPayloadItem(item: CartItem): CartItemPayload {
           finish: item.custom.finish,
           sizeCm: item.custom.sizeCm,
           stickerCount: item.custom.stickerCount,
+          sheetSize: item.custom.sheetSize,
+          packItems: item.custom.packItems,
           stickersPerPack: item.custom.stickersPerPack,
           shape: item.custom.shape,
           whiteOffset: item.custom.whiteOffset,

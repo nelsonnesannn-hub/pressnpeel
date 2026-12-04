@@ -9,12 +9,10 @@ import {
   buildCartNotification,
 } from "@/lib/telegram";
 import {
-  PACK_FEE_CENTS,
-  isFinish,
+  customItemFromInput,
   recomputeLineCents,
   roundCents,
   sheetFeeFor,
-  stickerUnitCents,
   type CartItem,
 } from "@/lib/cart";
 import {
@@ -48,7 +46,8 @@ type IncomingItem = ReturnType<typeof toPayloadItem>;
 
 type CartBody = {
   items: IncomingItem[];
-  uploadTokens: Record<string, string>;
+  /** item.id -> upload token(s); one token per staged design file. */
+  uploadTokens: Record<string, string | string[]>;
   customer: { name: string; email: string; phone: string; notes: string };
   discountCode: string;
   urgentDelivery?: boolean;
@@ -104,6 +103,18 @@ function uploadIssue(itemId: string, label: string, reason: string) {
       upload: { itemId, itemName: label },
     },
     { status: 400 }
+  );
+}
+
+/** Upload tokens for one cart item — one token per staged design file. */
+function tokensForItem(
+  tokens: Record<string, string | string[]>,
+  itemId: string
+): string[] {
+  const value = tokens[itemId];
+  if (!value) return [];
+  return (Array.isArray(value) ? value : [value]).filter(
+    (t): t is string => typeof t === "string" && t.length > 0
   );
 }
 
@@ -415,59 +426,27 @@ function rebuildItem(raw: IncomingItem): CartItem | null {
   }
 
   const c = raw.custom;
-  if (!c || !isFinish(c.finish)) return null;
-  const unit = stickerUnitCents(c.finish, c.sizeCm);
-  if (unit === null) return null;
-  const count = Math.max(1, Math.floor(Number(c.stickerCount)) || 1);
-  let lineCents = 0;
-  let detail = "";
-  let stickersPerPack = c.stickersPerPack;
-  if (c.type === "kiss-cut") {
-    lineCents = roundCents(count * unit);
-    detail = `${c.finish} · ${c.sizeCm}cm · ${count} sticker${count === 1 ? "" : "s"}`;
-  } else if (c.type === "die-cut") {
-    lineCents = roundCents(count * unit);
-    detail = `${c.finish} · ${c.sizeCm}cm · ${count} sticker${count === 1 ? "" : "s"}`;
-  } else if (c.type === "sticker-packs") {
-    const perPack = Math.max(1, Math.floor(Number(c.stickersPerPack)) || 1);
-    stickersPerPack = perPack;
-    lineCents = count * (roundCents(perPack * unit) + PACK_FEE_CENTS);
-    detail = `${c.finish} · ${c.sizeCm}cm · ${count} pack${count === 1 ? "" : "s"} × ${perPack} sticker${perPack === 1 ? "" : "s"}`;
-  } else {
-    return null;
-  }
-  if (c.shape) detail += ` · shape: ${c.shape}`;
-  if (c.whiteOffset) detail += " · white offset";
-  if (c.notes) detail += ` · ${c.notes}`;
-  if (c.files && c.files.length > 0) {
-    detail += ` · design: ${c.files.map((f) => f.name).join(", ")}`;
-  }
-
-  return {
-    id: raw.id,
-    kind: "custom",
-    name:
-      c.type === "kiss-cut"
-        ? "Kiss cut stickers"
-        : c.type === "die-cut"
-        ? "Die cut stickers"
-        : "Sticker packs",
-    detail,
-    unitCents: unit,
-    quantity: count,
-    lineCents,
-    custom: {
-      type: c.type,
-      finish: c.finish,
-      sizeCm: c.sizeCm,
-      stickerCount: count,
-      stickersPerPack,
-      shape: c.shape,
-      whiteOffset: c.whiteOffset,
-      notes: c.notes,
-      files: c.files ?? [],
-    },
-  };
+  if (!c) return null;
+  // One pricing rule for client and server: rebuild the line with the same
+  // helper the add-to-cart forms use. That keeps the sheet size (and its
+  // fee), the pack contents, and the flat $0.20 kiss-cut rate from drifting
+  // between the two — the sheet fee was display-only at checkout until this
+  // was carried through, because the payload used to drop the sheet size.
+  const item = customItemFromInput({
+    type: c.type,
+    finish: c.finish,
+    size: c.sizeCm,
+    stickerCount: c.stickerCount,
+    sheetSize: c.sheetSize,
+    packItems: c.packItems,
+    stickersPerPack: c.stickersPerPack,
+    shape: c.shape,
+    whiteOffset: c.whiteOffset,
+    notes: c.notes,
+    files: c.files ?? [],
+  });
+  if (!item) return null;
+  return { ...item, id: raw.id };
 }
 
 async function handleCartCheckout(req: NextRequest, body: CartBody) {
@@ -483,7 +462,7 @@ async function handleCartCheckout(req: NextRequest, body: CartBody) {
     typeof body.discountCode === "string" ? body.discountCode.trim() : "";
   const uploadTokens =
     body.uploadTokens && typeof body.uploadTokens === "object"
-      ? (body.uploadTokens as Record<string, string>)
+      ? (body.uploadTokens as Record<string, string | string[]>)
       : {};
 
   const payloadItems = itemsFromPayload(body.items);
@@ -517,7 +496,7 @@ async function handleCartCheckout(req: NextRequest, body: CartBody) {
           `No design file is attached to "${label}"`
         );
       }
-      if (!uploadTokens[item.id]) {
+      if (tokensForItem(uploadTokens, item.id).length === 0) {
         return uploadIssue(
           item.id,
           label,
@@ -579,33 +558,35 @@ async function handleCartCheckout(req: NextRequest, body: CartBody) {
     [];
   for (const item of lines) {
     if (item.kind !== "custom") continue;
-    const token = uploadTokens[item.id];
-    if (!token) {
+    const tokens = tokensForItem(uploadTokens, item.id);
+    if (tokens.length === 0) {
       return uploadIssue(
         item.id,
         itemLabel(item),
         `The design file for "${itemLabel(item)}" is missing`
       );
     }
-    const file = await takeUpload(token);
-    if (!file) {
-      return uploadIssue(
-        item.id,
-        itemLabel(item),
-        `The design file for "${itemLabel(item)}" could not be found (it may have expired)`
-      );
+    for (const token of tokens) {
+      const file = await takeUpload(token);
+      if (!file) {
+        return uploadIssue(
+          item.id,
+          itemLabel(item),
+          `The design file for "${itemLabel(item)}" could not be found (it may have expired)`
+        );
+      }
+      designFiles.push({
+        data: file.data,
+        filename: file.name,
+        mimeType: file.mimeType,
+      });
+      archivedDesigns.push({
+        itemId: item.id,
+        name: file.name,
+        mimeType: file.mimeType,
+        data: file.data,
+      });
     }
-    designFiles.push({
-      data: file.data,
-      filename: file.name,
-      mimeType: file.mimeType,
-    });
-    archivedDesigns.push({
-      itemId: item.id,
-      name: file.name,
-      mimeType: file.mimeType,
-      data: file.data,
-    });
   }
 
   const combinedNotes = [
@@ -651,6 +632,7 @@ async function handleCartCheckout(req: NextRequest, body: CartBody) {
               sizeCm: item.custom.sizeCm,
               stickerCount: item.custom.stickerCount,
               sheetSize: item.custom.sheetSize,
+              packItems: item.custom.packItems,
               stickersPerPack: item.custom.stickersPerPack,
               shape: item.custom.shape,
               whiteOffset: item.custom.whiteOffset,

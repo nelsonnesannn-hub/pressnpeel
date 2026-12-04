@@ -4,11 +4,10 @@ import { createEnquiry } from "@/lib/orders";
 import { getStockState, blockReason } from "@/lib/stock";
 import { stockKeyForEnquiry, stockLine } from "@/lib/stock-keys";
 import {
-  formatKissCutUnit,
+  KISS_CUT_PER_STICKER_CENTS,
   formatSGD,
   isSheetSize,
   kissCutSizeCm,
-  kissCutStickerCents,
   kissCutTotalCents,
   sheetFeeCentsFor,
 } from "@/lib/pricing";
@@ -83,9 +82,10 @@ export async function POST(req: NextRequest) {
   const ignored = new Set(["source", "paymentMethod"]);
 
   // Kiss-cut sticker pricing. The browser sends its own computed price, but
-  // the server is the source of truth: recompute the per-sticker price and
-  // total from the posted finish / size / sticker count, store that enquiry,
-  // and put the server's numbers in Nelson's notification.
+  // the server is the source of truth: recompute the total from the posted
+  // sticker count and sheet size, store that enquiry, and put the server's
+  // numbers in Nelson's notification. Total = sheet fee + $0.20 per sticker,
+  // flat for every vinyl, with no fit restriction.
   let kissCut: {
     sizeCm: number;
     finish: string;
@@ -103,16 +103,15 @@ export async function POST(req: NextRequest) {
       Math.floor(Number(fields.stickerCount ?? fields.quantity ?? 1)) || 1
     );
     const sheetSize = fields.sheetSize ?? "";
-    const perStickerCents = kissCutStickerCents(finish, sizeCm);
-    const totalCents = kissCutTotalCents(finish, sizeCm, stickerCount, sheetSize);
-    if (perStickerCents != null && totalCents != null) {
+    const totalCents = kissCutTotalCents(stickerCount, sheetSize);
+    if (totalCents != null) {
       kissCut = {
         sizeCm,
         finish,
         stickerCount,
         sheetSize,
         sheetFeeCents: isSheetSize(sheetSize) ? sheetFeeCentsFor(sheetSize) : 0,
-        perStickerCents,
+        perStickerCents: KISS_CUT_PER_STICKER_CENTS,
         totalCents,
       };
     }
@@ -192,7 +191,7 @@ export async function POST(req: NextRequest) {
 
   if (kissCut) {
     lines.push(
-      `<b>Price per sticker</b>: ${formatKissCutUnit(kissCut.perStickerCents)} (${kissCut.sizeCm}cm ${kissCut.finish})`,
+      `<b>Price per sticker</b>: ${formatSGD(kissCut.perStickerCents / 100)} (flat — same for every vinyl)`,
       `<b>Order total</b>: ${formatSGD(kissCut.totalCents / 100)} (${kissCut.stickerCount} sticker${kissCut.stickerCount === 1 ? "" : "s"} + ${formatSGD(kissCut.sheetFeeCents / 100)} ${kissCut.sheetSize} sheet fee) — server computed`
     );
   }

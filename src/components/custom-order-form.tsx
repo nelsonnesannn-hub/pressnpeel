@@ -1,17 +1,20 @@
 "use client";
 
-// Custom-work order form (kiss cut, die cut, sticker packs).
+// Custom-work order form (kiss cut, die cut).
 //
-// The customer picks finish, size, sticker count (and stickers-per-pack for
-// sticker packs), uploads a REQUIRED design file, and the live total is
-// computed by the shared pricing helpers. Adding builds a cart line — it no
-// longer sends a quote enquiry. The uploaded file travels with the cart item
-// (its bytes are posted to /api/checkout when the cart is paid).
+// The customer picks finish, size and sticker count, uploads the REQUIRED
+// design files, and the live total is computed by the shared pricing
+// helpers. Adding builds a cart line — it no longer sends a quote enquiry.
+// The uploaded files travel with the cart item (their bytes are posted to
+// /api/checkout when the cart is paid).
+// Kiss cut: the total is the picked sheet's fee + $0.20 per sticker, flat
+// for every vinyl — and there is no fit restriction on the count.
+// Sticker packs live in their own builder (./sticker-pack-builder.tsx):
+// a box the customer fills with die-cut sets and kiss-cut sheets.
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
   FINISH_BASE_CENTS,
-  PACK_FEE_CENTS,
   STICKER_SIZE_OPTIONS,
   customItemFromInput,
   formatCents,
@@ -23,31 +26,31 @@ import {
   type CustomKind,
 } from "@/lib/cart";
 import {
+  KISS_CUT_PER_STICKER_CENTS,
   SHEET_SIZES,
   isSheetSize,
-  sheetCapacity,
   sheetFeeCentsFor,
-  smallestSheetFor,
   type SheetSize,
 } from "@/lib/pricing";
-import SheetTemplate from "./sheet-template";
+import { stageFilesWithMeta } from "@/lib/upload-client";
 import { stockKeyForCustom } from "@/lib/stock-keys";
 import { useCart } from "./cart-store";
+import StickerPackBuilder from "./sticker-pack-builder";
 import { flagsFor, useStock } from "./use-stock";
 
 const FINISH_LABELS = Object.keys(FINISH_BASE_CENTS);
 
 function UploadBox({
-  file,
+  files,
   onChange,
 }: {
-  file: File | null;
-  onChange: (file: File | null) => void;
+  files: File[];
+  onChange: (files: File[]) => void;
 }) {
   return (
     <label className="mb-6 block">
       <span className="mb-2 block text-sm font-medium text-slate-300">
-        Design file{" "}
+        Design file{files.length > 1 ? "s" : ""}{" "}
         <span className="text-[#FFD60A]" title="Required">
           *
         </span>
@@ -67,20 +70,26 @@ function UploadBox({
           <path d="M17 8l-5-5-5 5" />
           <path d="M12 3v12" />
         </svg>
-        {file ? (
-          <span className="text-sm font-medium text-emerald-400">{file.name}</span>
+        {files.length > 0 ? (
+          <span className="text-sm font-medium text-emerald-400">
+            {files.map((f) => f.name).join(", ")}
+          </span>
         ) : (
           <span className="text-sm text-slate-400">
-            Click to upload your design (PNG, JPG, SVG, PDF)
+            Click to upload your design (PNG, JPG, SVG, PDF) — one file, or
+            one per sticker
           </span>
         )}
       </span>
       <input
         type="file"
         accept="image/*,.pdf,.svg"
+        multiple
         required
         className="sr-only"
-        onChange={(e) => onChange(e.target.files?.[0] ?? null)}
+        onChange={(e) =>
+          onChange(e.target.files ? Array.from(e.target.files) : [])
+        }
       />
     </label>
   );
@@ -93,16 +102,20 @@ export default function CustomOrderForm({
   type: CustomKind;
   sectionId: string;
 }) {
+  // A sticker pack is a box the customer fills with die-cut sets and
+  // kiss-cut sheets — a different flow from a single custom line, so it has
+  // its own builder.
+  if (type === "sticker-packs") {
+    return <StickerPackBuilder sectionId={sectionId} />;
+  }
   const [finish, setFinish] = useState("");
   const [size, setSize] = useState("5");
   const [stickerCount, setStickerCount] = useState("10");
   const [sheetSize, setSheetSize] = useState<SheetSize>("A6");
-  const [stickersPerPack, setStickersPerPack] = useState("10");
   const [shape, setShape] = useState("");
   const [whiteOffset, setWhiteOffset] = useState(false);
   const [notes, setNotes] = useState("");
-  const [file, setFile] = useState<File | null>(null);
-  const [designUrl, setDesignUrl] = useState<string | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [addedItem, setAddedItem] = useState<CartItem | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -112,32 +125,23 @@ export default function CustomOrderForm({
   const stockBlocked = stockFlags.soldOut || !stockFlags.available;
 
   const sizes = useMemo(() => sizeOptions(10), []);
-  const unit = isFinish(finish) ? stickerUnitCents(finish, size) : null;
+  // Kiss cut is a flat $0.20 per sticker whatever the vinyl or size; die
+  // cut and sticker packs keep the finish + size per-sticker price.
+  const unit =
+    type === "kiss-cut"
+      ? KISS_CUT_PER_STICKER_CENTS
+      : isFinish(finish)
+      ? stickerUnitCents(finish, size)
+      : null;
   const count = Math.max(1, Math.floor(Number(stickerCount)) || 1);
   const sizeCm = Number.parseFloat(size) || 5;
   const sheetFee = sheetFeeCentsFor(sheetSize);
-  const capacity = sheetCapacity(sheetSize, sizeCm);
-  const fitsSheet = count <= capacity;
-  const smallestFit =
-    type === "kiss-cut" && !fitsSheet
-      ? smallestSheetFor(sizeCm, count)
-      : null;
 
   const totalCents = useMemo(() => {
     if (unit === null) return null;
     if (type === "kiss-cut") return Math.round(count * unit) + sheetFee;
-    if (type === "die-cut") return Math.round(count * unit);
-    const perPack = Math.max(1, Math.floor(Number(stickersPerPack)) || 1);
-    return count * (Math.round(perPack * unit) + PACK_FEE_CENTS);
-  }, [unit, count, stickersPerPack, type, sheetFee]);
-
-  function handleDesignFile(next: File | null) {
-    setFile(next);
-    setDesignUrl((prev) => {
-      if (prev) URL.revokeObjectURL(prev);
-      return next ? URL.createObjectURL(next) : null;
-    });
-  }
+    return Math.round(count * unit);
+  }, [unit, count, type, sheetFee]);
 
   async function handleAdd() {
     setError(null);
@@ -153,15 +157,7 @@ export default function CustomOrderForm({
       setError("Please select a vinyl finish.");
       return;
     }
-    if (type === "kiss-cut" && !fitsSheet) {
-      setError(
-        smallestFit
-          ? `${count} stickers at ${sizeCm}cm don't fit on one ${sheetSize} sheet (it holds ${capacity}). Pick ${smallestFit} or bigger — or fewer stickers.`
-          : `${count} stickers at ${sizeCm}cm don't fit on one ${sheetSize} sheet, and even A3 can't hold that many. Use smaller stickers or fewer stickers.`
-      );
-      return;
-    }
-    if (!file) {
+    if (files.length === 0) {
       setError(
         "Please attach a design image — a design image is required. Orders without an accurate design image will be cancelled."
       );
@@ -170,49 +166,32 @@ export default function CustomOrderForm({
     setUploading(true);
     setError(null);
     try {
-      // Stage the design file with the upload service so its bytes survive
-      // the browser session and travel with the order.
-      const fd = new FormData();
-      fd.append("files", file);
-      const res = await fetch("/api/upload", { method: "POST", body: fd });
-      const data = (await res.json().catch(() => ({}))) as {
-        ok?: boolean;
-        error?: string;
-        files?: Record<string, { name: string; mimeType: string; size: number }>;
-      };
-      if (!res.ok || data.ok !== true || !data.files) {
-        throw new Error(data.error || "Could not upload the design file.");
-      }
-      const entry = Object.entries(data.files)[0];
-      if (!entry) throw new Error("Could not upload the design file.");
-      const [token, meta] = entry;
-      window.sessionStorage.setItem(
-        `pnp:upload:${token}`,
-        "pending"
-      );
+      // Stage the design files with the upload service so their bytes
+      // survive the browser session and travel with the order.
+      const staged = await stageFilesWithMeta(files);
       const item = customItemFromInput({
         type,
         finish,
         size,
         stickerCount: count,
         sheetSize: type === "kiss-cut" ? sheetSize : undefined,
-        stickersPerPack:
-          type === "sticker-packs"
-            ? Math.max(1, Math.floor(Number(stickersPerPack)) || 1)
-            : undefined,
         shape,
         whiteOffset,
         notes,
-        files: [
-          { name: meta.name, size: meta.size, type: meta.mimeType },
-        ],
+        files: staged.map((meta) => ({
+          name: meta.name,
+          size: meta.size,
+          type: meta.mimeType,
+        })),
       });
       if (!item) {
         throw new Error("Could not price this item — please check the finish and size.");
       }
       addItem(item);
-      // The cart item now owns the upload token.
-      window.sessionStorage.setItem(`pnp:upload:${token}`, item.id);
+      // The cart item now owns the upload tokens.
+      for (const { token } of staged) {
+        window.sessionStorage.setItem(`pnp:upload:${token}`, item.id);
+      }
       setAddedItem(item);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not add this item.");
@@ -248,7 +227,7 @@ export default function CustomOrderForm({
             type="button"
             onClick={() => {
               setAddedItem(null);
-              setFile(null);
+              setFiles([]);
             }}
             className="rounded-xl border border-slate-700 px-6 py-3 text-sm font-medium text-slate-300 hover:bg-slate-900/60"
           >
@@ -309,7 +288,9 @@ export default function CustomOrderForm({
             ))}
           </select>
           <span className="mt-1 block text-xs text-slate-500">
-            5cm is the price floor — smaller sizes still pay the 5cm base.
+            {type === "kiss-cut"
+              ? "Size is for your layout — it doesn't change the price."
+              : "5cm is the price floor — smaller sizes still pay the 5cm base."}
           </span>
         </label>
       </div>
@@ -317,7 +298,7 @@ export default function CustomOrderForm({
       <div className="mb-6 grid gap-4 sm:grid-cols-2">
         <label className="block">
           <span className="mb-2 block text-sm font-medium text-slate-300">
-            {type === "sticker-packs" ? "Number of packs" : "Number of stickers"}
+            Number of stickers
           </span>
           <input
             type="number"
@@ -327,20 +308,6 @@ export default function CustomOrderForm({
             className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-[#FFD60A] focus:outline-none"
           />
         </label>
-        {type === "sticker-packs" ? (
-          <label className="block">
-            <span className="mb-2 block text-sm font-medium text-slate-300">
-              Stickers per pack
-            </span>
-            <input
-              type="number"
-              min={1}
-              value={stickersPerPack}
-              onChange={(e) => setStickersPerPack(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-[#FFD60A] focus:outline-none"
-            />
-          </label>
-        ) : null}
         <label className="block">
           <span className="mb-2 block text-sm font-medium text-slate-300">
             Shape
@@ -380,21 +347,12 @@ export default function CustomOrderForm({
               </button>
             ))}
           </div>
-          <div className="mt-4 rounded-xl border border-slate-800/70 bg-slate-950/40 p-4">
-            <SheetTemplate
-              sheetSize={sheetSize}
-              stickerCm={sizeCm}
-              count={count}
-              designUrl={designUrl}
-            />
-          </div>
-          {!fitsSheet ? (
-            <p className="mt-3 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
-              {smallestFit
-                ? `${count} stickers at ${sizeCm}cm don't fit on one ${sheetSize} sheet (it holds ${capacity}). Pick ${smallestFit} or bigger — or fewer stickers.`
-                : `${count} stickers at ${sizeCm}cm don't fit on one ${sheetSize} sheet, and even A3 can't hold that many. Use smaller stickers or fewer stickers.`}
-            </p>
-          ) : null}
+          <p className="mt-3 text-xs leading-relaxed text-slate-500">
+            Pick the sheet your stickers go on — the fee above is per sheet.
+            Any number of stickers fits: tell us your layout in the notes
+            below and Nelson will sort it out with you if it can&apos;t be
+            done on this size.
+          </p>
         </div>
       ) : null}
 
@@ -420,7 +378,8 @@ export default function CustomOrderForm({
       {unit !== null && totalCents !== null ? (
         <div className="mb-6 rounded-xl border border-[#FFD60A]/30 bg-[#FFD60A]/10 p-5">
           <p className="text-sm text-slate-300">
-            {count} sticker{count === 1 ? "" : "s"} · {size}cm · {finish}
+            {count} sticker{count === 1 ? "" : "s"} · {size}cm
+            {finish ? ` · ${finish}` : ""}
             {type === "kiss-cut" ? ` · ${sheetSize} sheet` : ""}
           </p>
           <p className="mt-2 text-sm text-slate-400">
@@ -434,19 +393,19 @@ export default function CustomOrderForm({
           </p>
           <p className="mt-1 text-xs text-slate-500">
             {type === "kiss-cut"
-              ? `Includes the ${formatCents(sheetFee)} ${sheetSize} sheet fee.`
+              ? `Includes the ${formatCents(sheetFee)} ${sheetSize} sheet fee. $0.20 per sticker, same for every vinyl.`
               : type === "die-cut"
               ? "Per-sticker price x sticker count."
               : "Includes $1.50 per pack for the printed backing."}
           </p>
         </div>
-      ) : (
+      ) : type !== "kiss-cut" ? (
         <div className="mb-6 rounded-xl border border-slate-700 bg-slate-950/40 p-5 text-sm text-slate-400">
           Select a finish to see your per-sticker price.
         </div>
-      )}
+      ) : null}
 
-      <UploadBox file={file} onChange={handleDesignFile} />
+      <UploadBox files={files} onChange={setFiles} />
       <p className="mb-6 rounded-lg border border-[#FFD60A]/30 bg-[#FFD60A]/10 px-4 py-2.5 text-xs font-medium text-[#FFD60A]">
         A design image is required — orders without an accurate design image
         will be cancelled. Shape is subject to Nelson&apos;s approval.
@@ -460,7 +419,11 @@ export default function CustomOrderForm({
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           rows={3}
-          placeholder="e.g. 5cm round stickers, 2 colours, need by Friday"
+          placeholder={
+            type === "kiss-cut"
+              ? "Tell us your layout — e.g. 12 stickers on one A6 sheet, 3.5cm each, 3 across x 4 down"
+              : "e.g. 5cm round stickers, 2 colours, need by Friday"
+          }
           className="w-full resize-none rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white placeholder:text-slate-600 focus:border-[#FFD60A] focus:outline-none"
         />
       </label>

@@ -23,6 +23,7 @@ import {
 } from "@/lib/delivery";
 import { findDiscountCode, type DiscountCode } from "@/lib/discount";
 import { toPayloadItem } from "@/lib/cart-payload";
+import { stageFiles } from "@/lib/upload-client";
 import { useCart } from "@/components/cart-store";
 
 // token -> cart item id, staged by the add-to-cart forms and the checkout
@@ -60,14 +61,16 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-/** Map the staged tokens to the cart lines they belong to. */
+/** Map the staged tokens to the cart lines they belong to — one token per
+    staged design file, so an item with several designs has several tokens. */
 function tokensForItems(
   items: CartItem[],
   tokenMap: Record<string, string>
-): Record<string, string> {
-  const out: Record<string, string> = {};
+): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
   for (const [token, itemId] of Object.entries(tokenMap)) {
-    if (items.some((item) => item.id === itemId)) out[itemId] = token;
+    if (!items.some((item) => item.id === itemId)) continue;
+    (out[itemId] ??= []).push(token);
   }
   return out;
 }
@@ -114,7 +117,15 @@ function CheckoutInner() {
   const hasCustom = lines.some((item) => item.kind === "custom");
   const customLines = lines.filter((item) => item.kind === "custom");
   const tokenByItemId = useMemo(() => tokensForItems(lines, uploads), [lines, uploads]);
-  const allCustomAttached = customLines.every((item) => Boolean(tokenByItemId[item.id]));
+  // A custom line is attached only when every design file it lists has a
+  // staged token behind it.
+  const allCustomAttached = customLines.every((item) => {
+    const files = item.custom?.files ?? [];
+    return (
+      files.length > 0 &&
+      (tokenByItemId[item.id] ?? []).length >= files.length
+    );
+  });
 
   function applyDiscount() {
     const found = findDiscountCode(discountInput);
@@ -339,8 +350,10 @@ function CheckoutInner() {
               </p>
               <ul className="space-y-2">
                 {customLines.map((item) => {
-                  const uploaded = Boolean(tokenByItemId[item.id]);
                   const files = item.custom?.files ?? [];
+                  const uploaded =
+                    files.length > 0 &&
+                    (tokenByItemId[item.id] ?? []).length >= files.length;
                   return (
                     <li
                       key={item.id}
@@ -627,25 +640,12 @@ function UploadButton({
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
-  async function handleFile(file: File) {
+  async function handleFiles(selected: File[]) {
     setBusy(true);
     setErr(null);
     try {
-      const fd = new FormData();
-      fd.append("files", file);
-      const res = await fetch("/api/upload", { method: "POST", body: fd });
-      const data = (await res.json().catch(() => ({}))) as {
-        ok?: boolean;
-        error?: string;
-        files?: Record<string, { name: string; mimeType: string; size: number }>;
-      };
-      if (!res.ok || data.ok !== true || !data.files) {
-        throw new Error(data.error || "Upload failed.");
-      }
-      const entry = Object.entries(data.files)[0];
-      if (!entry) throw new Error("Upload failed.");
-      const [token] = entry;
-      onDone(token);
+      const tokens = await stageFiles(selected);
+      for (const token of tokens) onDone(token);
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Upload failed.");
     } finally {
@@ -656,14 +656,21 @@ function UploadButton({
   return (
     <span className="inline-flex items-center gap-2">
       <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-slate-900/60 hover:text-white">
-        {busy ? "Uploading…" : "Upload file"}
+        {busy
+          ? "Uploading…"
+          : (item.custom?.files?.length ?? 0) > 1
+          ? "Upload files"
+          : "Upload file"}
         <input
           type="file"
           accept="image/*,.pdf,.svg"
+          multiple={(item.custom?.files?.length ?? 0) > 1}
           className="sr-only"
           onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) handleFile(f);
+            const selected = e.target.files
+              ? Array.from(e.target.files)
+              : [];
+            if (selected.length > 0) handleFiles(selected);
             e.target.value = "";
           }}
         />
