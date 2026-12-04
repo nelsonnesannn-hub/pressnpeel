@@ -838,7 +838,7 @@ async function handleCartCheckout(req: NextRequest, body: CartBody) {
       const vinylPacks = vinylPackCountFor(lines);
       const pieces = pieceCountFor(lines);
       const description = delivery.urgent
-        ? `Urgent next-day delivery — vinyl sheets only (+$2.25). ${vinylPacks} pack${vinylPacks === 1 ? "" : "s"}.`
+        ? `Urgent next-day delivery — vinyl sheets only (+SGD $2.25). ${vinylPacks} pack${vinylPacks === 1 ? "" : "s"}.`
         : `Weekend delivery (${vinylPacks} pack${vinylPacks === 1 ? "" : "s"}, ${pieces} piece${pieces === 1 ? "" : "s"}).`;
       lineItems.push({
         quantity: 1,

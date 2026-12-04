@@ -171,7 +171,7 @@ export function buildCartNotification(order: CartNotification): string {
     lines.push(`• Kiss cut sheet fee = <b>${formatCents(order.sheetFee)}</b>`);
   }
   if (order.delivery.feeCents > 0) {
-    const why = order.delivery.urgent ? " (incl. $2.25 urgent next day)" : "";
+    const why = order.delivery.urgent ? " (incl. SGD $2.25 urgent next day)" : "";
     lines.push(
       `• Delivery (weekends${why}) = <b>${formatCents(order.delivery.feeCents)}</b>`
     );

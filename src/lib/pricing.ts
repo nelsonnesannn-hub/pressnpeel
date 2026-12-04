@@ -21,7 +21,7 @@ export function toCents(amount: number): number {
 }
 
 export function formatSGD(amount: number): string {
-  return `$${amount.toFixed(2)}`;
+  return `SGD $${amount.toFixed(2)}`;
 }
 
 // ---- Kiss-cut sticker pricing -------------------------------------------
@@ -81,4 +81,15 @@ export function kissCutTotalCents(
   if (!Number.isFinite(count) || count < 1) return null;
   if (!isSheetSize(sheetSize)) return null;
   return count * KISS_CUT_PER_STICKER_CENTS + sheetFeeCentsFor(sheetSize);
+}
+
+// ---- NFC keychain pricing ----------------------------------------------
+// NFC keychains start at $5.10 for 4cm, then +$0.50 per 0.5cm size step
+// (Nelson, 4 Dec 2026): 4cm $5.10, 4.5cm $5.60, 5cm $6.10, 5.5cm $6.60,
+// 6cm $7.10. Sizes below 4cm pay the 4cm price.
+export const NFC_KEYCHAIN_BASE_CENTS = 510;
+export const NFC_KEYCHAIN_STEP_CENTS = 50;
+export function nfcKeychainUnitCents(sizeCm: number): number {
+  const steps = Math.max(0, Math.round((sizeCm - 4) / 0.5));
+  return NFC_KEYCHAIN_BASE_CENTS + steps * NFC_KEYCHAIN_STEP_CENTS;
 }

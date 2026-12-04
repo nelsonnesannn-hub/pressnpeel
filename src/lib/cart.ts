@@ -96,7 +96,7 @@ export function formatUnitCents(cents: number): string {
 }
 
 export function formatCents(cents: number): string {
-  return `$${(cents / 100).toFixed(2)}`;
+  return `SGD $${(cents / 100).toFixed(2)}`;
 }
 
 /** Round to the nearest whole cent (Stripe takes whole cents only). */
