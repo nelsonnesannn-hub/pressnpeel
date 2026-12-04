@@ -92,7 +92,7 @@ export function stickerUnitCents(
 }
 
 export function formatUnitCents(cents: number): string {
-  return cents % 1 === 0 ? `$${(cents / 100).toFixed(2)}` : `$${(cents / 100).toFixed(3)}`;
+  return cents % 1 === 0 ? `SGD $${(cents / 100).toFixed(2)}` : `SGD $${(cents / 100).toFixed(3)}`;
 }
 
 export function formatCents(cents: number): string {
