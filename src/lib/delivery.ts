@@ -14,6 +14,7 @@
 //
 // Urgent next-day delivery is VINYL SHEETS ONLY.
 
+import { customPieceCount } from "./cart";
 import type { CartItem } from "./cart";
 
 export const DELIVERY_FEE_CENTS = 225;
@@ -35,7 +36,7 @@ export function pieceCountFor(items: CartItem[]): number {
   let pieces = 0;
   for (const item of items) {
     if (isVinylSheetItem(item)) continue;
-    if (item.kind === "custom") pieces += item.quantity;
+    if (item.kind === "custom") pieces += customPieceCount(item);
     // Any other fixed line contributes nothing to the piece threshold.
   }
   return pieces;

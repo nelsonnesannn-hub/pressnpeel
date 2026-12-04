@@ -1,19 +1,20 @@
 "use client";
 
-// Custom-work order form (kiss cut, die cut, sticker packs).
+// Custom-work order form (kiss cut, die cut).
 //
-// The customer picks finish, size, sticker count (and stickers-per-pack for
-// sticker packs), uploads the REQUIRED design files, and the live total is
-// computed by the shared pricing helpers. Adding builds a cart line — it no
-// longer sends a quote enquiry. The uploaded files travel with the cart item
-// (their bytes are posted to /api/checkout when the cart is paid).
+// The customer picks finish, size and sticker count, uploads the REQUIRED
+// design files, and the live total is computed by the shared pricing
+// helpers. Adding builds a cart line — it no longer sends a quote enquiry.
+// The uploaded files travel with the cart item (their bytes are posted to
+// /api/checkout when the cart is paid).
 // Kiss cut: the total is the picked sheet's fee + $0.20 per sticker, flat
 // for every vinyl — and there is no fit restriction on the count.
+// Sticker packs live in their own builder (./sticker-pack-builder.tsx):
+// a box the customer fills with die-cut sets and kiss-cut sheets.
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
   FINISH_BASE_CENTS,
-  PACK_FEE_CENTS,
   STICKER_SIZE_OPTIONS,
   customItemFromInput,
   formatCents,
@@ -31,8 +32,10 @@ import {
   sheetFeeCentsFor,
   type SheetSize,
 } from "@/lib/pricing";
+import { stageFilesWithMeta } from "@/lib/upload-client";
 import { stockKeyForCustom } from "@/lib/stock-keys";
 import { useCart } from "./cart-store";
+import StickerPackBuilder from "./sticker-pack-builder";
 import { flagsFor, useStock } from "./use-stock";
 
 const FINISH_LABELS = Object.keys(FINISH_BASE_CENTS);
@@ -99,11 +102,16 @@ export default function CustomOrderForm({
   type: CustomKind;
   sectionId: string;
 }) {
+  // A sticker pack is a box the customer fills with die-cut sets and
+  // kiss-cut sheets — a different flow from a single custom line, so it has
+  // its own builder.
+  if (type === "sticker-packs") {
+    return <StickerPackBuilder sectionId={sectionId} />;
+  }
   const [finish, setFinish] = useState("");
   const [size, setSize] = useState("5");
   const [stickerCount, setStickerCount] = useState("10");
   const [sheetSize, setSheetSize] = useState<SheetSize>("A6");
-  const [stickersPerPack, setStickersPerPack] = useState("10");
   const [shape, setShape] = useState("");
   const [whiteOffset, setWhiteOffset] = useState(false);
   const [notes, setNotes] = useState("");
@@ -132,10 +140,8 @@ export default function CustomOrderForm({
   const totalCents = useMemo(() => {
     if (unit === null) return null;
     if (type === "kiss-cut") return Math.round(count * unit) + sheetFee;
-    if (type === "die-cut") return Math.round(count * unit);
-    const perPack = Math.max(1, Math.floor(Number(stickersPerPack)) || 1);
-    return count * (Math.round(perPack * unit) + PACK_FEE_CENTS);
-  }, [unit, count, stickersPerPack, type, sheetFee]);
+    return Math.round(count * unit);
+  }, [unit, count, type, sheetFee]);
 
   async function handleAdd() {
     setError(null);
@@ -162,38 +168,17 @@ export default function CustomOrderForm({
     try {
       // Stage the design files with the upload service so their bytes
       // survive the browser session and travel with the order.
-      const fd = new FormData();
-      for (const f of files) fd.append("files", f);
-      const res = await fetch("/api/upload", { method: "POST", body: fd });
-      const data = (await res.json().catch(() => ({}))) as {
-        ok?: boolean;
-        error?: string;
-        files?: Record<string, { name: string; mimeType: string; size: number }>;
-      };
-      if (!res.ok || data.ok !== true || !data.files) {
-        throw new Error(data.error || "Could not upload the design files.");
-      }
-      const staged = Object.entries(data.files);
-      if (staged.length === 0) {
-        throw new Error("Could not upload the design files.");
-      }
-      for (const [token] of staged) {
-        window.sessionStorage.setItem(`pnp:upload:${token}`, "pending");
-      }
+      const staged = await stageFilesWithMeta(files);
       const item = customItemFromInput({
         type,
         finish,
         size,
         stickerCount: count,
         sheetSize: type === "kiss-cut" ? sheetSize : undefined,
-        stickersPerPack:
-          type === "sticker-packs"
-            ? Math.max(1, Math.floor(Number(stickersPerPack)) || 1)
-            : undefined,
         shape,
         whiteOffset,
         notes,
-        files: staged.map(([, meta]) => ({
+        files: staged.map((meta) => ({
           name: meta.name,
           size: meta.size,
           type: meta.mimeType,
@@ -204,7 +189,7 @@ export default function CustomOrderForm({
       }
       addItem(item);
       // The cart item now owns the upload tokens.
-      for (const [token] of staged) {
+      for (const { token } of staged) {
         window.sessionStorage.setItem(`pnp:upload:${token}`, item.id);
       }
       setAddedItem(item);
@@ -313,7 +298,7 @@ export default function CustomOrderForm({
       <div className="mb-6 grid gap-4 sm:grid-cols-2">
         <label className="block">
           <span className="mb-2 block text-sm font-medium text-slate-300">
-            {type === "sticker-packs" ? "Number of packs" : "Number of stickers"}
+            Number of stickers
           </span>
           <input
             type="number"
@@ -323,20 +308,6 @@ export default function CustomOrderForm({
             className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-[#FFD60A] focus:outline-none"
           />
         </label>
-        {type === "sticker-packs" ? (
-          <label className="block">
-            <span className="mb-2 block text-sm font-medium text-slate-300">
-              Stickers per pack
-            </span>
-            <input
-              type="number"
-              min={1}
-              value={stickersPerPack}
-              onChange={(e) => setStickersPerPack(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-[#FFD60A] focus:outline-none"
-            />
-          </label>
-        ) : null}
         <label className="block">
           <span className="mb-2 block text-sm font-medium text-slate-300">
             Shape

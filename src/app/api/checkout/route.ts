@@ -429,15 +429,16 @@ function rebuildItem(raw: IncomingItem): CartItem | null {
   if (!c) return null;
   // One pricing rule for client and server: rebuild the line with the same
   // helper the add-to-cart forms use. That keeps the sheet size (and its
-  // fee) and the flat $0.20 kiss-cut rate from drifting between the two —
-  // the sheet fee was display-only at checkout until this was carried
-  // through, because the payload used to drop the sheet size.
+  // fee), the pack contents, and the flat $0.20 kiss-cut rate from drifting
+  // between the two — the sheet fee was display-only at checkout until this
+  // was carried through, because the payload used to drop the sheet size.
   const item = customItemFromInput({
     type: c.type,
     finish: c.finish,
     size: c.sizeCm,
     stickerCount: c.stickerCount,
     sheetSize: c.sheetSize,
+    packItems: c.packItems,
     stickersPerPack: c.stickersPerPack,
     shape: c.shape,
     whiteOffset: c.whiteOffset,
@@ -631,6 +632,7 @@ async function handleCartCheckout(req: NextRequest, body: CartBody) {
               sizeCm: item.custom.sizeCm,
               stickerCount: item.custom.stickerCount,
               sheetSize: item.custom.sheetSize,
+              packItems: item.custom.packItems,
               stickersPerPack: item.custom.stickersPerPack,
               shape: item.custom.shape,
               whiteOffset: item.custom.whiteOffset,

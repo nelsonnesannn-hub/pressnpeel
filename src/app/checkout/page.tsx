@@ -23,6 +23,7 @@ import {
 } from "@/lib/delivery";
 import { findDiscountCode, type DiscountCode } from "@/lib/discount";
 import { toPayloadItem } from "@/lib/cart-payload";
+import { stageFiles } from "@/lib/upload-client";
 import { useCart } from "@/components/cart-store";
 
 // token -> cart item id, staged by the add-to-cart forms and the checkout
@@ -643,19 +644,7 @@ function UploadButton({
     setBusy(true);
     setErr(null);
     try {
-      const fd = new FormData();
-      for (const f of selected) fd.append("files", f);
-      const res = await fetch("/api/upload", { method: "POST", body: fd });
-      const data = (await res.json().catch(() => ({}))) as {
-        ok?: boolean;
-        error?: string;
-        files?: Record<string, { name: string; mimeType: string; size: number }>;
-      };
-      if (!res.ok || data.ok !== true || !data.files) {
-        throw new Error(data.error || "Upload failed.");
-      }
-      const tokens = Object.keys(data.files);
-      if (tokens.length === 0) throw new Error("Upload failed.");
+      const tokens = await stageFiles(selected);
       for (const token of tokens) onDone(token);
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Upload failed.");

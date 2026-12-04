@@ -317,7 +317,7 @@ export const categories: Category[] = [
         id: "sticker-packs",
         title: "Sticker packs",
         blurb:
-          "Die-cut stickers packed with printed backings — for gifts and events.",
+          "A box you fill — die-cut stickers, kiss-cut sheets, or a mix of both. One pack, one price.",
         samples: [
           {
             src: "/images/sticker-pack-sample-eaispire-back.jpg",

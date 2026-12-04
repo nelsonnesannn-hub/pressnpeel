@@ -12,6 +12,7 @@
 // Never import this from a client component.
 
 import { createClient, type VercelKV } from "@vercel/kv";
+import type { PackItem } from "./cart";
 
 export type OrderRecord = {
   id: number;
@@ -80,6 +81,10 @@ export type OrderItemRecord = {
     finish: string;
     sizeCm: number;
     stickerCount: number;
+    /** Kiss cut only — the sheet size the customer picked. */
+    sheetSize?: string;
+    /** Sticker packs only — the items inside the pack. */
+    packItems?: PackItem[];
     stickersPerPack?: number;
     shape?: string;
     whiteOffset?: boolean;
