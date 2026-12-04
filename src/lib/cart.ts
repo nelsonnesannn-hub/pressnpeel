@@ -6,8 +6,10 @@
 // Two kinds of line:
 //   fixed — a catalog product at a fixed price (NFC keychains, acrylic
 //           keychains, printable vinyl sheets by finish).
-//   custom — made-to-order work (kiss cut, die cut, sticker packs) priced
-//           from finish + size + count. A design file is REQUIRED.
+//   custom — made-to-order work (kiss cut, die cut, sticker packs).
+//           Kiss cut is a flat $0.20 per sticker + the picked sheet's fee;
+//           die cut and sticker packs are priced from finish + size + count.
+//           A design file is REQUIRED.
 //
 // Prices are in CENTS internally so half-cent unit prices round on the line
 // total to the nearest whole cent.
@@ -16,7 +18,7 @@ import {
   getProduct,
   getOption,
   isSheetSize,
-  sheetCapacity,
+  KISS_CUT_PER_STICKER_CENTS,
   sheetFeeCentsFor,
   type SheetSize,
 } from "./pricing";
@@ -219,13 +221,13 @@ export type CustomItemInput = {
 /**
  * Build a custom cart line. Returns null when the finish is unknown, a count
  * is missing, (for sticker packs) the per-pack count is missing, or (for
- * kiss cut) the sheet size is missing or the stickers do not fit on one
- * sheet of that size.
+ * kiss cut) the sheet size is missing.
  *
  * Totals:
- *   kiss cut      = per-sticker x sticker count, plus the picked sheet's
- *                   fee (A6 $2.55 / A5 $3.45 / A4 $4.55 / A3 $6.50) — one
- *                   fee per line, since one line is one sheet
+ *   kiss cut      = $0.20 per sticker x sticker count, plus the picked
+ *                   sheet's fee (A6 $2.55 / A5 $3.45 / A4 $4.55 / A3
+ *                   $6.50) — one fee per line, since one line is one sheet.
+ *                   No fit restriction: any count is accepted.
  *   die cut       = per-sticker x sticker count
  *   sticker packs = (die-cut price x stickers per pack) + $1.50 per pack,
  *                   for every pack in the order
@@ -237,19 +239,23 @@ export function customItemFromInput(
   if (!isFinish(finish)) return null;
 
   const sizeCm = sizeCmOf(typeof input.size === "number" ? String(input.size) : input.size);
-  const unit = stickerUnitCents(finish, sizeCm);
+  // Kiss cut charges a flat $0.20 per sticker whatever the vinyl or size;
+  // die cut and sticker packs keep the finish + size per-sticker price.
+  const unit =
+    input.type === "kiss-cut"
+      ? KISS_CUT_PER_STICKER_CENTS
+      : stickerUnitCents(finish, sizeCm);
   if (unit === null) return null;
 
   const count = Math.floor(Number(input.stickerCount));
   if (!Number.isFinite(count) || count < 1) return null;
 
-  // Kiss cut needs a picked sheet size, and the stickers must fit on one
-  // sheet of it — otherwise the customer has to pick a bigger sheet.
+  // Kiss cut needs a picked sheet size (it sets the sheet fee). There is no
+  // fit check — any count is accepted and Nelson sorts out the layout.
   let sheetSize: SheetSize | undefined;
   if (input.type === "kiss-cut") {
     if (!input.sheetSize || !isSheetSize(input.sheetSize)) return null;
     sheetSize = input.sheetSize;
-    if (count > sheetCapacity(sheetSize, sizeCm)) return null;
   }
 
   let lineCents = 0;
@@ -297,7 +303,7 @@ export function customItemFromInput(
       stickersPerPack,
       shape,
       whiteOffset: input.whiteOffset,
-      fileName: input.files[0]?.name ?? "",
+      fileName: input.files.map((f) => f.name).join(", ").toLowerCase(),
     }),
     kind: "custom",
     name,
@@ -345,9 +351,11 @@ export function recomputeLineCents(item: CartItem): number {
   if (item.kind === "fixed") return item.unitCents * item.quantity;
   const c = item.custom;
   if (!c) return item.lineCents;
+  if (c.type === "kiss-cut") {
+    return roundCents(c.stickerCount * KISS_CUT_PER_STICKER_CENTS);
+  }
   const unit = stickerUnitCents(c.finish, c.sizeCm);
   if (unit === null) return item.lineCents;
-  if (c.type === "kiss-cut") return roundCents(c.stickerCount * unit);
   if (c.type === "die-cut") return roundCents(c.stickerCount * unit);
   if (c.type === "sticker-packs" && c.stickersPerPack) {
     return c.stickerCount * (roundCents(c.stickersPerPack * unit) + PACK_FEE_CENTS);
@@ -364,9 +372,11 @@ export function lineCentsForQuantity(item: CartItem, quantity: number): number {
   if (item.kind === "fixed") return item.unitCents * quantity;
   const c = item.custom;
   if (!c) return item.lineCents;
+  if (c.type === "kiss-cut") {
+    return roundCents(quantity * KISS_CUT_PER_STICKER_CENTS);
+  }
   const unit = stickerUnitCents(c.finish, c.sizeCm);
   if (unit === null) return item.lineCents;
-  if (c.type === "kiss-cut") return roundCents(quantity * unit);
   if (c.type === "die-cut") return roundCents(quantity * unit);
   if (c.type === "sticker-packs" && c.stickersPerPack) {
     return quantity * (roundCents(c.stickersPerPack * unit) + PACK_FEE_CENTS);

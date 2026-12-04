@@ -28,6 +28,8 @@ export type CartItemPayload = {
     finish: string;
     sizeCm: number;
     stickerCount: number;
+    /** Kiss cut only — the sheet size the customer picked (sets the fee). */
+    sheetSize?: string;
     stickersPerPack?: number;
     shape?: string;
     whiteOffset?: boolean;
@@ -38,8 +40,9 @@ export type CartItemPayload = {
 
 export type CartCheckoutPayload = {
   items: CartItemPayload[];
-  /** item.id -> upload token issued by /api/upload. */
-  uploadTokens: Record<string, string>;
+  /** item.id -> upload token(s) issued by /api/upload. One token per staged
+      design file, so an item with several designs carries several tokens. */
+  uploadTokens: Record<string, string | string[]>;
   customer: {
     name: string;
     email: string;
@@ -75,6 +78,7 @@ export function toPayloadItem(item: CartItem): CartItemPayload {
           finish: item.custom.finish,
           sizeCm: item.custom.sizeCm,
           stickerCount: item.custom.stickerCount,
+          sheetSize: item.custom.sheetSize,
           stickersPerPack: item.custom.stickersPerPack,
           shape: item.custom.shape,
           whiteOffset: item.custom.whiteOffset,
