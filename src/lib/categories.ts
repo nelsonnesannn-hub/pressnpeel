@@ -479,7 +479,7 @@ export const categories: Category[] = [
     tagline: "NFC keychains — tap to open a link",
     description:
       "Custom NFC keychains made to order in any shape. Tap any phone on the chip to open a link — no app needed; just supply the link. Tell us your design and we’ll handle the rest.",
-    cardImage: "/images/keychains-lifestyle.jpg",
+    cardImage: "/images/work/keychains/18.jpg",
     samplesIntro:
       "NFC keychains $5.10 each (4cm x 4cm, min 1).",
     samples: [

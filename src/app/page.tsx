@@ -104,7 +104,7 @@ const SECTIONS: Section[] = [
     title: "Keychains",
     subtitle:
       "NFC keychains that tap to open a link — no app needed.",
-    image: "/images/keychains-lifestyle.jpg",
+    image: "/images/work/keychains/18.jpg",
     href: "/products/keychains",
     enquire: ENQUIRE_LINKS.nfcKeychains,
   },

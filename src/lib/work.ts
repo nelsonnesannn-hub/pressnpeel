@@ -225,18 +225,11 @@ export const workGroups: WorkGroup[] = [
   {
     id: "keychains",
     href: "/products/keychains#order",
-    title: "Acrylic & NFC Keychains",
+    title: "NFC Keychains",
     blurb:
-      "Acrylic keychains in any shape — including NFC keychains that tap to open a link.",
+      "NFC keychains that tap to open a link — no app needed.",
     items: [
-      { src: w("keychains", 1), caption: "Gold jellyfish keychain" },
-      { src: w("keychains", 3), caption: "Floating jellyfish keychain" },
-      { src: w("keychains", 4), caption: "Iridescent jellyfish keychain" },
       { src: w("keychains", 7), caption: "NFC keychains — tap to open" },
-      { src: w("keychains", 8), caption: "Silver jellyfish keychain" },
-      { src: w("keychains", 9), caption: "Blue jellyfish keychain" },
-      { src: w("keychains", 10), caption: "Sea-creature keychain collection" },
-      { src: w("keychains", 15), caption: "Acrylic keychain" },
       { src: w("keychains", 20), caption: "NFC keychain — tap to open" },
     ],
   },
