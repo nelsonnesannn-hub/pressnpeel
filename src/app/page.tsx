@@ -1,17 +1,10 @@
 import Link from "next/link";
-import { products, COASTER_PACKS } from "@/lib/catalog";
+import { COASTER_PACKS } from "@/lib/catalog";
 import { formatSGD } from "@/lib/pricing";
 import { WHATSAPP_URL } from "@/components/nav";
-import AddToCartButton from "@/components/add-to-cart-button";
-import WorkGallery from "@/components/work-gallery";
-import VideoGallery from "@/components/video-gallery";
-import NfcSection from "@/components/nfc-section";
 import HeroCarousel from "@/components/hero-carousel";
-import CategoryShowcase from "@/components/category-showcase";
 import EnquireButton from "@/components/enquire-button";
 import { ENQUIRE_LINKS } from "@/lib/enquire";
-import { workGroups } from "@/lib/work";
-import { videoGroups } from "@/lib/videos";
 import { isHiddenCategory } from "@/lib/categories";
 
 /* ------------------------------------------------------------------ */
@@ -127,6 +120,33 @@ const SECTIONS: Section[] = [
     href: "/products/signs",
     badge: "Coming soon",
     enquire: ENQUIRE_LINKS.signs,
+  },
+];
+
+// "Our Work" teaser — one photo per product line, linking to that
+// category's order page. The full display (all work photos and videos)
+// lives on /gallery; the landing page shows only these three.
+const WORK_TEASER = [
+  {
+    src: "/images/work/eaispire/01.jpg",
+    category: "Stickers and labels",
+    title: "Eaispire mascot stickers",
+    caption: "Brand & mascot die-cut stickers",
+    href: "/products/stickers-and-labels#order-die-cut",
+  },
+  {
+    src: "/images/v2-gold-reflective-listing.jpg",
+    category: "Printable Vinyl Sheets",
+    title: "Gold reflective vinyl",
+    caption: "Printable vinyl sheets in 7 finishes",
+    href: "/products/printable-vinyl",
+  },
+  {
+    src: "/images/work/keychains/18.jpg",
+    category: "Keychains",
+    title: "NFC keychains",
+    caption: "Tap to open a link — no app needed",
+    href: "/products/keychains#order",
   },
 ];
 
@@ -355,112 +375,68 @@ export default function HomePage() {
       </section>
 
       {/* =============================================================
-          FEATURED PRODUCTS
+          OUR WORK — teaser only. Three featured photos, one per
+          product line; the full display (all work photos and videos)
+          lives on /gallery. Keeps the landing page short.
           ============================================================= */}
-      <section id="products" className="border-t border-slate-800/60 bg-slate-950 py-16 sm:py-20">
+      <section className="border-t border-slate-800/60 bg-slate-950 py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-6">
-          <div className="mb-12 flex items-end justify-between">
-            <div>
-              <span className="mb-2 inline-block rounded-full border border-[#FFD60A]/40 bg-[#FFD60A]/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-[#FACC15]">
-                Catalog
-              </span>
-              <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                Featured Products
-              </h2>
-              <p className="mt-2 max-w-2xl text-slate-400">
-                Every line is printed and cut to order. Add to cart and check
-                out securely.
-              </p>
-            </div>
-
-            <Link
-              href="/products"
-              className="hidden rounded-xl border border-slate-700 bg-slate-900 px-5 py-2.5 text-sm font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white sm:inline-flex"
-            >
-              See all →
-            </Link>
+          <div className="mb-12 text-center">
+            <span className="mb-3 inline-block rounded-full border border-[#FFD60A]/40 bg-[#FFD60A]/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-[#FACC15]">
+              Our Work
+            </span>
+            <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+              Fresh Off the Press
+            </h2>
+            <p className="mx-auto mt-3 max-w-2xl text-slate-400">
+              Recent jobs from the shop — stickers, labels, vinyl sheets and
+              NFC keychains, all printed and cut to order.
+            </p>
           </div>
 
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {PRODUCTS_SLICE.map((product) => (
-              <article
-                key={product.slug}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-slate-800/70 bg-slate-900/40 transition-all hover:border-[#FFD60A]/30 hover:bg-slate-900/70 hover:shadow-lg"
+          <div className="grid gap-6 sm:grid-cols-3">
+            {WORK_TEASER.map((item) => (
+              <Link
+                key={item.src}
+                href={item.href}
+                className="group flex flex-col overflow-hidden rounded-2xl border border-slate-800/70 bg-slate-900/40 transition-all hover:border-[#FFD60A]/40 hover:bg-slate-900/70 hover:shadow-lg"
               >
-                <span className="block overflow-hidden bg-slate-800/60">
+                <span className="block overflow-hidden bg-white">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={product.image}
-                    alt={product.name}
+                    src={item.src}
+                    alt={item.title}
                     className="aspect-square w-full object-cover transition-transform duration-300 group-hover:scale-105"
                     loading="lazy"
                   />
                 </span>
-
-                <div className="flex flex-1 flex-col p-6">
-                  <span className="mb-3 inline-block w-fit rounded-full border border-slate-700/60 bg-slate-800/60 px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-wider text-slate-400">
-                    {product.material}
+                <span className="block p-5">
+                  <span className="inline-block rounded-full border border-[#FFD60A]/40 bg-[#FFD60A]/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#FACC15]">
+                    {item.category}
                   </span>
-
-                  <h3
-                    className="text-lg font-semibold leading-snug transition-colors"
-                    style={{ color: BRONZE_LIGHT }}
-                  >
-                    {product.name}
-                  </h3>
-
-                  <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-400">
-                    {product.description}
-                  </p>
-
-                  {product.buyable ? (
-                    <p className="mt-3 text-xs text-slate-500">
-                      {product.price_unit}
-                    </p>
-                  ) : null}
-
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {product.buyable ? (
-                      <AddToCartButton
-                        slug={product.slug}
-                        optionId={product.options[0].id}
-                        image={product.image}
-                      />
-                    ) : (
-                      <Link
-                        href={`/products/${product.slug}`}
-                        className="inline-flex items-center gap-1 rounded-lg px-4 py-2 text-sm font-semibold text-slate-950 transition-transform hover:scale-[1.02]"
-                        style={{ backgroundColor: BRONZE }}
-                      >
-                        Enquire
-                      </Link>
-                    )}
-                  </div>
-                </div>
-              </article>
+                  <span className="mt-2 block text-base font-semibold text-white">
+                    {item.title}
+                  </span>
+                  <span className="mt-1 block text-sm leading-relaxed text-slate-400">
+                    {item.caption}
+                  </span>
+                </span>
+              </Link>
             ))}
           </div>
 
-          <div className="mt-10 text-center sm:hidden">
+          <div className="mt-10 text-center">
             <Link
-              href="/products"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-6 py-3 text-sm font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
+              href="/gallery"
+              className="inline-flex items-center gap-2 rounded-xl px-7 py-3 text-sm font-semibold text-slate-950 shadow transition-transform hover:scale-[1.03]"
+              style={{ backgroundColor: BRONZE }}
             >
-              See all products →
+              See all our work
+              <span aria-hidden>→</span>
             </Link>
           </div>
         </div>
       </section>
-
-      {/* =============================================================
-          NFC KEYCHAINS
-          ============================================================= */}
-      <NfcSection />
-
-      {/* =============================================================
-          SHOP BY CATEGORY — new photos, labelled, click to order
-          ============================================================= */}
-      <CategoryShowcase />
 
       {SHOW_COASTER_PACKS ? (
         <>
@@ -649,54 +625,6 @@ export default function HomePage() {
       ) : null}
 
       {/* =============================================================
-          OUR WORK
-          ============================================================= */}
-      <section
-        id="work"
-        className="border-t border-slate-800/60 bg-slate-950 py-16 sm:py-20"
-      >
-        <div className="mx-auto max-w-7xl px-6">
-          <div className="mb-12 text-center">
-            <span className="mb-3 inline-block rounded-full border border-[#FFD60A]/40 bg-[#FFD60A]/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-[#FACC15]">
-              Our Work
-            </span>
-            <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Real Jobs, Fresh Off the Press
-            </h2>
-            <p className="mx-auto mt-3 max-w-2xl text-slate-400">
-              A selection of recent stickers, labels, coasters, keychains, and
-              materials — all printed and cut to order.
-            </p>
-          </div>
-          <WorkGallery groups={workGroups} />
-        </div>
-      </section>
-
-      {/* =============================================================
-          VIDEOS
-          ============================================================= */}
-      <section
-        id="videos"
-        className="border-t border-slate-800/60 bg-slate-950 py-16 sm:py-20"
-      >
-        <div className="mx-auto max-w-7xl px-6">
-          <div className="mb-12 text-center">
-            <span className="mb-3 inline-block rounded-full border border-[#FFD60A]/40 bg-[#FFD60A]/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-[#FACC15]">
-              Videos
-            </span>
-            <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Print &amp; Cut in Action
-            </h2>
-            <p className="mx-auto mt-3 max-w-2xl text-slate-400">
-              Short clips from the shop — printing, cutting, materials, and NFC
-              keychains.
-            </p>
-          </div>
-          <VideoGallery groups={videoGroups} />
-        </div>
-      </section>
-
-      {/* =============================================================
           CTA BANNER
           ============================================================= */}
       <section className="border-t border-slate-800/60 bg-slate-950 py-16 sm:py-20">
@@ -741,7 +669,6 @@ export default function HomePage() {
 /*  Data helpers                                                      */
 /* ------------------------------------------------------------------ */
 
-const PRODUCTS_SLICE = products.filter((p) => p.buyable);
 
 const TRUST_ITEMS = [
   { label: "Glossy & Matte Vinyl" },

@@ -22,6 +22,7 @@ export const EMAIL = "nelsonnesan.nn@gmail.com";
 // product page's order form and in the header's Start Order button.
 export const NAV_LINKS = [
   { href: "/about", label: "About" },
+  { href: "/gallery", label: "Our Work" },
   { href: "/contact", label: "Contact" },
 ];
 
