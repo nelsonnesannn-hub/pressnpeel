@@ -31,14 +31,6 @@ const ITEMS = [
     href: "/products/stickers-and-labels#order-die-cut",
   },
   {
-    src: "/images/work/keychains/08.jpg",
-    category: "Keychains",
-    slug: "keychains",
-    caption: "Silver jellyfish keychain",
-    purpose: "Acrylic keychains — any shape",
-    href: "/products/keychains#order",
-  },
-  {
     src: "/images/work/keychains/18.jpg",
     category: "Keychains",
     slug: "keychains",

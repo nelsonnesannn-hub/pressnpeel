@@ -142,7 +142,9 @@ export const products: ProductRow[] = [
     price: 4.2,
     price_unit: "each",
     size: "5cm x 5cm",
-    buyable: true,
+    // Hidden Dec 2026 — only NFC keychains are sold for now. Flip back to
+    // true to bring acrylic keychains back.
+    buyable: false,
     options: [{ id: "5x5", label: "5cm x 5cm — all finishes", price: 4.2 }],
   },
   {

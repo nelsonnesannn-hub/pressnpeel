@@ -307,22 +307,31 @@ export default function CategoryOrderForm({
       className="mx-auto max-w-3xl rounded-2xl border border-slate-800/70 bg-slate-900/40 p-8"
     >
       <div className="mb-6 grid gap-4 sm:grid-cols-2">
-        <label className="block">
-          <span className="mb-2 block text-sm font-medium text-slate-300">
-            What are you ordering?
-          </span>
-          <select
-            value={item}
-            onChange={(e) => setItem(e.target.value)}
-            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-[#FFD60A] focus:outline-none"
-          >
-            {category.orderItems.map((i) => (
-              <option key={i.id} value={i.id}>
-                {i.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        {category.orderItems.length > 1 ? (
+          <label className="block">
+            <span className="mb-2 block text-sm font-medium text-slate-300">
+              What are you ordering?
+            </span>
+            <select
+              value={item}
+              onChange={(e) => setItem(e.target.value)}
+              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-[#FFD60A] focus:outline-none"
+            >
+              {category.orderItems.map((i) => (
+                <option key={i.id} value={i.id}>
+                  {i.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <p className="block self-end pb-2 text-sm text-slate-300">
+            <span className="mb-2 block text-sm font-medium text-slate-300">
+              What are you ordering?
+            </span>
+            <span className="font-semibold text-white">{itemLabel}</span>
+          </p>
+        )}
         <label className="block">
           <span className="mb-2 block text-sm font-medium text-slate-300">
             {kissCut ? "Number of stickers" : "Quantity"}
