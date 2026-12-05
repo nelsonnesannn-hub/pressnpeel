@@ -311,7 +311,9 @@ export function packItemSummary(item: PackItem): string {
   const shape = item.shape ? ` (${item.shape})` : "";
   const notes = item.notes ? ` — ${item.notes}` : "";
   if (item.kind === "kiss-cut") {
-    return `${item.sheetSize} kiss-cut sheet · ${item.sizeCm}cm · ${count}${shape}${notes}`;
+    // No size shown: kiss-cut size comes from the customer's notes, not a
+    // picked size (Nelson, 5 Dec 2026).
+    return `${item.sheetSize} kiss-cut sheet · ${count}${shape}${notes}`;
   }
   return `${item.finish} · ${item.sizeCm}cm · ${count} die-cut${shape}${notes}`;
 }
@@ -452,7 +454,10 @@ export function customItemFromInput(
   if (input.type === "kiss-cut") {
     name = "Kiss cut stickers";
     lineCents = roundCents(count * unit);
-    detail = `${finish} · ${sizeCm}cm · ${count} sticker${count === 1 ? "" : "s"} · ${sheetSize} sheet`;
+    // No size shown: kiss-cut size comes from the customer's notes, not a
+    // picked size (Nelson, 5 Dec 2026). sizeCm is still stored for the
+    // cart key and rebuilds.
+    detail = `${finish} · ${count} sticker${count === 1 ? "" : "s"} · ${sheetSize} sheet`;
     quantity = count;
   } else {
     name = "Die cut stickers";
