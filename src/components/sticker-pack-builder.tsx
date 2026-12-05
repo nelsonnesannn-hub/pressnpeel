@@ -454,9 +454,9 @@ export default function StickerPackBuilder({
             </div>
             <p className="mt-2 text-xs text-slate-500">
               Pick the sheet your stickers go on — the fee above is per sheet.
-              Any number of stickers fits: tell us your layout below and
-              Nelson will sort it out with you if it can&apos;t be done on
-              this size.
+              In the layout notes below, please list the size and measurements
+              of your stickers. Nelson will confirm the layout with you before
+              printing.
             </p>
           </div>
         ) : null}
@@ -479,27 +479,27 @@ export default function StickerPackBuilder({
               ))}
             </select>
           </label>
-          <label className="block">
-            <span className="mb-2 block text-sm font-medium text-slate-300">
-              Size
-            </span>
-            <select
-              value={size}
-              onChange={(e) => setSize(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-[#FFD60A] focus:outline-none"
-            >
-              {sizes.map((s) => (
-                <option key={s} value={s}>
-                  {s}cm
-                </option>
-              ))}
-            </select>
-            <span className="mt-1 block text-xs text-slate-500">
-              {addKind === "kiss-cut"
-                ? "Size is for your layout — it doesn't change the price."
-                : "5cm is the price floor — smaller sizes still pay the 5cm base."}
-            </span>
-          </label>
+          {addKind !== "kiss-cut" ? (
+            <label className="block">
+              <span className="mb-2 block text-sm font-medium text-slate-300">
+                Size
+              </span>
+              <select
+                value={size}
+                onChange={(e) => setSize(e.target.value)}
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-[#FFD60A] focus:outline-none"
+              >
+                {sizes.map((s) => (
+                  <option key={s} value={s}>
+                    {s}cm
+                  </option>
+                ))}
+              </select>
+              <span className="mt-1 block text-xs text-slate-500">
+                5cm is the price floor — smaller sizes still pay the 5cm base.
+              </span>
+            </label>
+          ) : null}
         </div>
 
         <div className="mb-4 grid gap-4 sm:grid-cols-2">
@@ -531,12 +531,15 @@ export default function StickerPackBuilder({
         {addKind === "kiss-cut" ? (
           <label className="mb-4 block">
             <span className="mb-2 block text-sm font-medium text-slate-300">
-              Layout
+              Layout{" "}
+              <span className="text-slate-500">
+                (please list the size and measurements of your stickers and sheet)
+              </span>
             </span>
             <textarea
               value={layoutNotes}
               onChange={(e) => setLayoutNotes(e.target.value)}
-              placeholder="Tell us your layout — e.g. 12 stickers on one A6 sheet, 3.5cm each, 3 across x 4 down"
+              placeholder="e.g. stickers 4cm wide x 3cm tall, 12 on one A6 sheet. Upload a reference image with measurements if you have one."
               rows={2}
               className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white placeholder:text-slate-600 focus:border-[#FFD60A] focus:outline-none"
             />

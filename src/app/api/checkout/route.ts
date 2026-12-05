@@ -794,7 +794,9 @@ async function handleCartCheckout(req: NextRequest, body: CartBody) {
       const c = item.custom!;
       const description = [
         c.finish,
-        `${c.sizeCm}cm`,
+        // Kiss-cut has no picked size — it comes from the customer's notes
+        // (Nelson, 5 Dec 2026) — so no size is shown for those lines.
+        c.type === "kiss-cut" ? "" : `${c.sizeCm}cm`,
         c.type === "sticker-packs"
           ? `${c.stickerCount} pack${c.stickerCount === 1 ? "" : "s"} × ${c.stickersPerPack} stickers`
           : `${c.stickerCount} sticker${c.stickerCount === 1 ? "" : "s"}`,

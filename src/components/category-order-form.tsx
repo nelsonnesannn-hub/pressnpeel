@@ -214,7 +214,8 @@ export default function CategoryOrderForm({
       fd.append(kissCut ? "finish" : "vinyl", vinyl);
     }
     if (showSizeShape) {
-      fd.append("size", size);
+      // Kiss-cut has no picked size — the size comes from the notes.
+      if (!kissCut) fd.append("size", size);
       fd.append("shape", shape);
     }
     if (kissCut) {
@@ -362,29 +363,31 @@ export default function CategoryOrderForm({
 
       {showSizeShape ? (
         <div className="mb-6 grid gap-4 sm:grid-cols-2">
-          <label className="block">
-            <span className="mb-2 block text-sm font-medium text-slate-300">
-              Size
-            </span>
-            <select
-              value={size}
-              onChange={(e) => setSize(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-[#FFD60A] focus:outline-none"
-            >
-              {(config.sizeMaxCm
-                ? sizeOptions(config.sizeMaxCm)
-                : DEFAULT_SIZE_OPTIONS
-              ).map((s) => (
-                <option key={s} value={s}>
-                  {isKeychain
-                    ? `${s}cm — ${formatSGD(
-                        nfcKeychainUnitCents(Number.parseFloat(s)) / 100
-                      )}`
-                    : `${s}cm`}
-                </option>
-              ))}
-            </select>
-          </label>
+          {!kissCut ? (
+            <label className="block">
+              <span className="mb-2 block text-sm font-medium text-slate-300">
+                Size
+              </span>
+              <select
+                value={size}
+                onChange={(e) => setSize(e.target.value)}
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-[#FFD60A] focus:outline-none"
+              >
+                {(config.sizeMaxCm
+                  ? sizeOptions(config.sizeMaxCm)
+                  : DEFAULT_SIZE_OPTIONS
+                ).map((s) => (
+                  <option key={s} value={s}>
+                    {isKeychain
+                      ? `${s}cm — ${formatSGD(
+                          nfcKeychainUnitCents(Number.parseFloat(s)) / 100
+                        )}`
+                      : `${s}cm`}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
           <label className="block">
             <span className="mb-2 block text-sm font-medium text-slate-300">
               Shape
@@ -451,9 +454,9 @@ export default function CategoryOrderForm({
           </div>
           <p className="mt-3 text-xs leading-relaxed text-slate-500">
             Pick the sheet your stickers go on — the fee above is per sheet.
-            Any number of stickers fits: tell us your layout in the notes
-            below and Nelson will sort it out with you if it can&apos;t be
-            done on this size.
+            In the notes below, please list the size and measurements of
+            your stickers. Nelson will confirm the layout with you before
+            printing.
           </p>
         </div>
       ) : null}
@@ -461,7 +464,7 @@ export default function CategoryOrderForm({
       {kissCut ? (
         <div className="mb-6 rounded-xl border border-[#FFD60A]/30 bg-[#FFD60A]/10 p-5">
           <p className="text-sm text-slate-300">
-            {stickerCount} sticker{stickerCount === 1 ? "" : "s"} · {size}cm
+            {stickerCount} sticker{stickerCount === 1 ? "" : "s"}
             {vinyl ? ` · ${vinyl}` : ""} · {sheetSize} sheet
           </p>
           <div className="mt-3 flex flex-wrap items-end justify-between gap-2">
@@ -570,7 +573,12 @@ export default function CategoryOrderForm({
 
       <label className="mb-6 block">
         <span className="mb-2 block text-sm font-medium text-slate-300">
-          Notes <span className="text-slate-500">(size, colours, deadline)</span>
+          Notes{" "}
+          <span className="text-slate-500">
+            {kissCut
+              ? "(please list the size and measurements of your stickers and sheet)"
+              : "(size, colours, deadline)"}
+          </span>
         </span>
         <textarea
           value={notes}
@@ -578,7 +586,7 @@ export default function CategoryOrderForm({
           rows={4}
           placeholder={
             kissCut
-              ? "Tell us your layout — e.g. 12 stickers on one A6 sheet, 3.5cm each, 3 across x 4 down"
+              ? "e.g. stickers 4cm wide x 3cm tall, 12 on one A6 sheet. Upload a reference image with measurements if you have one."
               : "e.g. 5cm round stickers, 2 colours, need by Friday"
           }
           className="w-full resize-none rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white placeholder:text-slate-600 focus:border-[#FFD60A] focus:outline-none"
