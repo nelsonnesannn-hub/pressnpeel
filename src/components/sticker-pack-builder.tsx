@@ -60,7 +60,7 @@ function UploadBox({
             ? `${files.length} file${files.length === 1 ? "" : "s"} selected`
             : "Drop your design files here or click to browse"}
         </span>
-        <span className="mt-1 text-xs text-slate-500">
+        <span className="mt-1 text-xs text-slate-400">
           PNG, JPG, PDF or SVG — up to 8MB each. One file, or one per sticker.
         </span>
         <input
@@ -90,7 +90,7 @@ function UploadBox({
                 onClick={() =>
                   onChange(files.filter((_, j) => j !== i))
                 }
-                className="ml-2 shrink-0 text-slate-500 hover:text-red-400"
+                className="ml-2 shrink-0 text-slate-400 hover:text-red-400"
                 aria-label={`Remove ${f.name}`}
               >
                 ✕
@@ -343,7 +343,7 @@ export default function StickerPackBuilder({
       id={sectionId}
       className="mx-auto max-w-3xl rounded-2xl border border-slate-800/70 bg-slate-900/40 p-8"
     >
-      <p className="mb-6 text-sm leading-relaxed text-slate-400">
+      <p className="mb-6 text-sm leading-relaxed text-slate-300">
         Build your pack — add die-cut stickers and kiss-cut sheets, as many
         as you like. One pack, one price: every item at its own rate, plus a
         SGD $1.50 pack fee once.
@@ -367,11 +367,11 @@ export default function StickerPackBuilder({
                     <p className="text-sm font-medium text-white">
                       {item.kind === "kiss-cut" ? "Kiss-cut sheet" : "Die-cut stickers"}
                     </p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-slate-400">
+                    <p className="mt-0.5 text-xs leading-relaxed text-slate-300">
                       {packItemSummary(item)}
                     </p>
                     {item.kind === "kiss-cut" ? (
-                      <p className="mt-0.5 text-xs text-slate-500">
+                      <p className="mt-0.5 text-xs text-slate-400">
                         Includes the {formatCents(sheetFeeCentsFor(item.sheetSize ?? "A6"))}{" "}
                         {item.sheetSize} sheet fee.
                       </p>
@@ -384,7 +384,7 @@ export default function StickerPackBuilder({
                     <button
                       type="button"
                       onClick={() => handleRemoveItem(localId)}
-                      className="text-xs text-slate-500 hover:text-red-400"
+                      className="text-xs text-slate-400 hover:text-red-400"
                       aria-label="Remove this item from the pack"
                     >
                       Remove
@@ -396,7 +396,7 @@ export default function StickerPackBuilder({
           </ul>
         </div>
       ) : (
-        <p className="mb-6 rounded-xl border border-dashed border-slate-700 bg-slate-950/40 px-4 py-5 text-center text-sm text-slate-400">
+        <p className="mb-6 rounded-xl border border-dashed border-slate-700 bg-slate-950/40 px-4 py-5 text-center text-sm text-slate-300">
           Your pack is empty — add your first item below.
         </p>
       )}
@@ -452,7 +452,7 @@ export default function StickerPackBuilder({
                 </button>
               ))}
             </div>
-            <p className="mt-2 text-xs text-slate-500">
+            <p className="mt-2 text-xs text-slate-400">
               Pick the sheet your stickers go on — the fee above is per sheet.
               In the layout notes below, please list the size and measurements
               of your stickers. Nelson will confirm the layout with you before
@@ -495,7 +495,7 @@ export default function StickerPackBuilder({
                   </option>
                 ))}
               </select>
-              <span className="mt-1 block text-xs text-slate-500">
+              <span className="mt-1 block text-xs text-slate-400">
                 5cm is the price floor — smaller sizes still pay the 5cm base.
               </span>
             </label>
@@ -532,7 +532,7 @@ export default function StickerPackBuilder({
           <label className="mb-4 block">
             <span className="mb-2 block text-sm font-medium text-slate-300">
               Layout{" "}
-              <span className="text-slate-500">
+              <span className="text-slate-400">
                 (please list the size and measurements of your stickers and sheet)
               </span>
             </span>
@@ -564,13 +564,13 @@ export default function StickerPackBuilder({
                   {formatCents(draftPriceCents)}
                 </strong>
                 {addKind === "kiss-cut" ? (
-                  <span className="text-slate-500">
+                  <span className="text-slate-400">
                     {" "}
                     — flat {formatCents(sheetFeeCentsFor(sheetSize))} per{" "}
                     {sheetSize} sheet
                   </span>
                 ) : (
-                  <span className="text-slate-500">
+                  <span className="text-slate-400">
                     {" "}
                     — {countNum} ×{" "}
                     {formatCents(
@@ -606,7 +606,7 @@ export default function StickerPackBuilder({
             onChange={(e) => setPacks(e.target.value)}
             className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-[#FFD60A] focus:outline-none"
           />
-          <span className="mt-1 block text-xs text-slate-500">
+          <span className="mt-1 block text-xs text-slate-400">
             Same pack, ordered more than once.
           </span>
         </label>
@@ -644,7 +644,7 @@ export default function StickerPackBuilder({
             {packTotalCents === null ? "—" : formatCents(packTotalCents)}
           </span>
         </div>
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-xs text-slate-400">
           {items.length === 0
             ? "Pack fee is SGD $1.50 per pack, added at the end once you've added your items."
             : "Includes the SGD $1.50 pack fee once per pack. Kiss-cut sheet fees are already inside the item prices above."}

@@ -52,7 +52,7 @@ function UploadField({
       </span>
       <span className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-700 bg-slate-950/50 px-6 py-8 text-center transition-colors hover:border-[#FFD60A]/50">
         <svg
-          className="mb-3 h-8 w-8 text-slate-500"
+          className="mb-3 h-8 w-8 text-slate-400"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -70,7 +70,7 @@ function UploadField({
             {files.map((f) => f.name).join(", ")}
           </span>
         ) : (
-          <span className="text-sm text-slate-400">
+          <span className="text-sm text-slate-300">
             Click to upload or drag &amp; drop
           </span>
         )}
@@ -277,7 +277,7 @@ export default function CategoryOrderForm({
             Reference: {orderRef}
           </p>
         ) : null}
-        <p className="mt-3 text-slate-400">
+        <p className="mt-3 text-slate-300">
           Thanks — we&apos;ve logged your{" "}
           <strong className="text-white">{itemLabel}</strong> request
           {allFiles.length > 0 ? (
@@ -397,7 +397,7 @@ export default function CategoryOrderForm({
               className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white placeholder:text-slate-600 focus:border-[#FFD60A] focus:outline-none"
             />
           </label>
-          <p className="text-xs leading-relaxed text-slate-500 sm:col-span-2">
+          <p className="text-xs leading-relaxed text-slate-400 sm:col-span-2">
             Shape is subject to Nelson&apos;s approval — if it cannot be made as
             requested, he will suggest other shapes or cancel the order.
           </p>
@@ -444,13 +444,13 @@ export default function CategoryOrderForm({
                 <span className="block text-sm font-semibold text-white">
                   {s.size}
                 </span>
-                <span className="mt-0.5 block text-xs text-slate-400">
+                <span className="mt-0.5 block text-xs text-slate-300">
                   {formatSGD(s.feeCents / 100)} sheet fee
                 </span>
               </button>
             ))}
           </div>
-          <p className="mt-3 text-xs leading-relaxed text-slate-500">
+          <p className="mt-3 text-xs leading-relaxed text-slate-400">
             Pick the sheet your stickers go on — the fee above is per sheet.
             In the notes below, please list the size and measurements of
             your stickers. Nelson will confirm the layout with you before
@@ -465,7 +465,7 @@ export default function CategoryOrderForm({
             {stickerCount} sticker{stickerCount === 1 ? "" : "s"}
             {vinyl ? ` · ${vinyl}` : ""} · {sheetSize} sheet
           </p>
-          <p className="mt-3 text-sm text-slate-400">
+          <p className="mt-3 text-sm text-slate-300">
             <span className="text-lg font-semibold text-white">
               {formatSGD(sheetFee / 100)}
             </span>{" "}
@@ -474,7 +474,7 @@ export default function CategoryOrderForm({
           <p className="mt-2 text-2xl font-bold text-[#FFD60A]">
             Total {totalCents != null ? formatSGD(totalCents / 100) : "—"}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-400">
             Flat rate — {formatSGD(sheetFee / 100)} per {sheetSize} sheet,
             any number of stickers. Same price for every vinyl.
           </p>
@@ -487,20 +487,20 @@ export default function CategoryOrderForm({
             {stickerCount} keychain{stickerCount === 1 ? "" : "s"} · {size}cm
           </p>
           <div className="mt-3 flex flex-wrap items-end justify-between gap-2">
-            <p className="text-sm text-slate-400">
+            <p className="text-sm text-slate-300">
               <span className="text-lg font-semibold text-white">
                 {formatSGD(keychainUnitCents / 100)}
               </span>{" "}
               per keychain
             </p>
-            <p className="text-sm text-slate-400">
+            <p className="text-sm text-slate-300">
               {stickerCount} keychain{stickerCount === 1 ? "" : "s"}
             </p>
           </div>
           <p className="mt-2 text-2xl font-bold text-[#FFD60A]">
             Total {formatSGD(keychainTotalCents / 100)}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-400">
             SGD $5.10 at 4cm, +SGD $0.50 per size up — 4.5cm SGD $5.60, 5cm
             SGD $6.10, 5.5cm SGD $6.60, 6cm SGD $7.10.
           </p>
@@ -519,7 +519,7 @@ export default function CategoryOrderForm({
             <span className="block text-sm font-medium text-slate-200">
               White offset
             </span>
-            <span className="mt-0.5 block text-xs text-slate-500">
+            <span className="mt-0.5 block text-xs text-slate-400">
               Add a white border around each sticker.
             </span>
           </span>
@@ -530,7 +530,7 @@ export default function CategoryOrderForm({
         label={
           <>
             Design file{files.length > 1 ? "s" : ""}{" "}
-            <span className="text-slate-500">(PNG, JPG, SVG, PDF, AI)</span>
+            <span className="text-slate-400">(PNG, JPG, SVG, PDF, AI)</span>
           </>
         }
         hint={
@@ -567,7 +567,7 @@ export default function CategoryOrderForm({
       <label className="mb-6 block">
         <span className="mb-2 block text-sm font-medium text-slate-300">
           Notes{" "}
-          <span className="text-slate-500">
+          <span className="text-slate-400">
             {kissCut
               ? "(please list the size and measurements of your stickers and sheet)"
               : "(size, colours, deadline)"}
@@ -589,7 +589,7 @@ export default function CategoryOrderForm({
       <div className="mb-6 grid gap-4 sm:grid-cols-2">
         <label className="block">
           <span className="mb-2 block text-sm font-medium text-slate-300">
-            Name <span className="text-slate-500">(required)</span>
+            Name <span className="text-slate-400">(required)</span>
           </span>
           <input
             required
@@ -600,7 +600,7 @@ export default function CategoryOrderForm({
         </label>
         <label className="block">
           <span className="mb-2 block text-sm font-medium text-slate-300">
-            Email <span className="text-slate-500">(required)</span>
+            Email <span className="text-slate-400">(required)</span>
           </span>
           <input
             required
@@ -638,7 +638,7 @@ export default function CategoryOrderForm({
       >
         {submitting ? "Sending…" : "Send Custom Order Request"}
       </button>
-      <p className="mt-3 text-center text-xs text-slate-500">
+      <p className="mt-3 text-center text-xs text-slate-400">
         We&apos;ll confirm your order before anything is printed.
       </p>
     </form>
