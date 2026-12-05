@@ -20,10 +20,10 @@ export default function GalleryPage() {
       {/* Page header */}
       <div className="mx-auto max-w-7xl px-6 pb-4 pt-16">
         <div className="text-center">
-          <span className="mb-3 inline-block rounded-full border border-[#FFD60A]/40 bg-[#FFD60A]/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-[#FACC15]">
+          <span className="comic-eyebrow mb-3">
             Our Work
           </span>
-          <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl">
+          <h1 className="font-display text-5xl uppercase tracking-wide text-white sm:text-6xl">
             Fresh Off the Press
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-slate-400">
@@ -41,7 +41,7 @@ export default function GalleryPage() {
       <section className="border-t border-slate-800/60 bg-slate-950 py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-6">
           <div className="mb-12 text-center">
-            <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            <h2 className="font-display text-4xl uppercase tracking-wide text-white sm:text-5xl">
               Recent Jobs
             </h2>
             <p className="mx-auto mt-3 max-w-2xl text-slate-400">
@@ -57,10 +57,10 @@ export default function GalleryPage() {
       <section className="border-t border-slate-800/60 bg-slate-950 py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-6">
           <div className="mb-12 text-center">
-            <span className="mb-3 inline-block rounded-full border border-[#FFD60A]/40 bg-[#FFD60A]/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-[#FACC15]">
+            <span className="comic-eyebrow mb-3">
               Videos
             </span>
-            <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            <h2 className="font-display text-4xl uppercase tracking-wide text-white sm:text-5xl">
               Print &amp; Cut in Action
             </h2>
             <p className="mx-auto mt-3 max-w-2xl text-slate-400">
@@ -78,7 +78,7 @@ export default function GalleryPage() {
       {/* CTA banner */}
       <section className="border-t border-slate-800/60 bg-slate-950 py-16 sm:py-20">
         <div className="mx-auto max-w-3xl px-6 text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+          <h2 className="font-display text-4xl uppercase tracking-wide text-white sm:text-5xl">
             Ready to Order?
           </h2>
           <p className="mx-auto mt-3 max-w-lg text-slate-400">
@@ -88,7 +88,7 @@ export default function GalleryPage() {
           <div className="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
             <Link
               href="/order"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl px-8 py-3.5 text-base font-semibold text-slate-950 shadow-lg transition-transform hover:scale-[1.03] sm:w-auto"
+              className="comic-btn inline-flex w-full items-center justify-center gap-2 px-8 py-3.5 text-base font-semibold text-slate-950 sm:w-auto"
               style={{ backgroundColor: BRONZE }}
             >
               Upload Your Design

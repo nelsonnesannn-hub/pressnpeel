@@ -16,7 +16,7 @@ export default function ProductsPage() {
   return (
     <div className="mx-auto max-w-7xl px-6 py-16">
       <div className="mb-12 text-center">
-        <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl">
+        <h1 className="font-display text-5xl uppercase tracking-wide text-white sm:text-6xl">
           Our Products
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-lg text-slate-400">
@@ -30,7 +30,7 @@ export default function ProductsPage() {
           <Link
             key={category.slug}
             href={`/products/${category.slug}`}
-            className="group flex flex-col overflow-hidden rounded-2xl border border-slate-800/70 bg-slate-900/40 transition-all hover:border-[#FFD60A]/30 hover:bg-slate-900/70 hover:shadow-lg"
+            className="comic-panel comic-panel-interactive group flex flex-col overflow-hidden"
           >
             <span className="block overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -43,20 +43,19 @@ export default function ProductsPage() {
             </span>
             <div className="flex flex-1 flex-col p-6">
               <h3
-                className="text-lg font-semibold transition-colors"
-                style={{ color: "#FACC15" }}
+                className="font-display text-2xl uppercase tracking-wide text-slate-900"
               >
                 {category.name}
               </h3>
-              <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-400">
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
                 {category.tagline}
               </p>
               {categoryBadge(category) ? (
-                <span className="mt-4 inline-flex w-fit rounded-full border border-[#FFD60A]/40 bg-[#FFD60A]/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#FFD60A]">
+                <span className="comic-eyebrow comic-eyebrow-sm mt-4">
                   {categoryBadge(category)}
                 </span>
               ) : (
-                <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-slate-200">
+                <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-slate-900">
                   View category
                   <span className="transition-transform group-hover:translate-x-0.5">
                     →
@@ -70,10 +69,10 @@ export default function ProductsPage() {
 
       <div className="mt-20">
         <div className="mb-8 text-center">
-          <span className="mb-3 inline-block rounded-full border border-[#FFD60A]/40 bg-[#FFD60A]/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-[#FACC15]">
+          <span className="comic-eyebrow mb-3">
             Buy Online
           </span>
-          <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+          <h2 className="font-display text-3xl uppercase tracking-wide text-white sm:text-4xl">
             Fixed-Price Products
           </h2>
           <p className="mx-auto mt-2 max-w-xl text-slate-400">
@@ -85,7 +84,7 @@ export default function ProductsPage() {
           {buyable.map((product) => (
             <article
               key={product.slug}
-              className="group flex flex-col overflow-hidden rounded-2xl border border-slate-800/70 bg-slate-900/40 transition-all hover:border-[#FFD60A]/30 hover:bg-slate-900/70"
+              className="comic-panel comic-panel-interactive group flex flex-col overflow-hidden"
             >
               <span className="block overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -97,17 +96,16 @@ export default function ProductsPage() {
                 />
               </span>
               <div className="flex flex-1 flex-col p-5">
-                <h3 className="text-base font-semibold text-white">
+                <h3 className="font-display text-xl uppercase tracking-wide text-slate-900">
                   {product.name}
                 </h3>
                 <div className="mt-2 flex items-baseline gap-2">
                   <span
-                    className="text-xl font-bold"
-                    style={{ color: "#FFD60A" }}
+                    className="font-display text-2xl tracking-wide text-slate-900"
                   >
                     {formatSGD(product.price)}
                   </span>
-                  <span className="text-xs text-slate-400">
+                  <span className="text-xs text-slate-500">
                     {product.price_unit}
                   </span>
                 </div>

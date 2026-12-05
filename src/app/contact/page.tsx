@@ -38,7 +38,7 @@ export default function ContactPage() {
   return (
     <div className="mx-auto max-w-5xl px-6 py-16">
       <div className="mb-12 text-center">
-        <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl">
+        <h1 className="font-display text-5xl uppercase tracking-wide text-white sm:text-6xl">
           Contact Us
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-lg text-slate-400">
@@ -51,18 +51,18 @@ export default function ContactPage() {
         {CHANNELS.map((c) => {
           const inner = (
             <>
-              <h2 className="text-lg font-semibold text-white">{c.title}</h2>
+              <h2 className="font-display text-2xl uppercase tracking-wide text-slate-900">{c.title}</h2>
               <p
-                className="mt-1 text-sm font-medium text-[#FACC15]"
+                className="mt-1 text-sm font-bold text-slate-900"
                 style={{ wordBreak: "break-all" }}
               >
                 {c.detail}
               </p>
-              <p className="mt-3 flex-1 text-sm leading-relaxed text-slate-400">
+              <p className="mt-3 flex-1 text-sm leading-relaxed text-slate-600">
                 {c.hint}
               </p>
               <span
-                className="mt-4 inline-flex w-fit items-center gap-1 rounded-lg px-4 py-2 text-sm font-semibold text-slate-950"
+                className="comic-btn mt-4 inline-flex w-fit items-center gap-1 px-4 py-2 text-sm font-semibold text-slate-950"
                 style={{ backgroundColor: "#FFD60A" }}
               >
                 {c.cta}
@@ -71,7 +71,7 @@ export default function ContactPage() {
           );
 
           const cls =
-            "group flex flex-col rounded-2xl border border-slate-800/70 bg-slate-900/40 p-6 transition-all hover:border-[#FFD60A]/40 hover:bg-slate-900/70 hover:shadow-lg";
+            "comic-panel comic-panel-interactive group flex flex-col p-6";
 
           return c.external ? (
             <a
@@ -91,17 +91,17 @@ export default function ContactPage() {
         })}
       </div>
 
-      <div className="mt-8 rounded-2xl border border-slate-800/70 bg-slate-900/40 p-6 text-center text-sm leading-relaxed text-slate-400">
-        <span className="font-semibold text-white">UEN:</span> 53510880W
-        <span className="mx-2 text-slate-600">·</span>
-        <span className="font-semibold text-white">Contact hours:</span> 9 AM
+      <div className="comic-panel mt-8 p-6 text-center text-sm leading-relaxed text-slate-700">
+        <span className="font-semibold text-slate-900">UEN:</span> 53510880W
+        <span className="mx-2 text-slate-400">·</span>
+        <span className="font-semibold text-slate-900">Contact hours:</span> 9 AM
         – 9 PM
-        <span className="mx-2 text-slate-600">·</span>
+        <span className="mx-2 text-slate-400">·</span>
         Prices in SGD — not GST-registered, so no GST is charged.
       </div>
 
-      <div className="mt-12 rounded-2xl border border-slate-800/70 bg-slate-900/40 p-8 sm:p-10">
-        <h2 className="text-2xl font-bold text-white">Common questions</h2>
+      <div className="comic-panel mt-12 p-8 sm:p-10">
+        <h2 className="font-display text-3xl uppercase tracking-wide text-slate-900">Common questions</h2>
         <div className="mt-6 space-y-5">
           {[
             {
@@ -122,8 +122,8 @@ export default function ContactPage() {
             },
           ].map((f) => (
             <div key={f.q}>
-              <h3 className="font-semibold text-white">{f.q}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-400">{f.a}</p>
+              <h3 className="font-display text-xl uppercase tracking-wide text-slate-900">{f.q}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{f.a}</p>
             </div>
           ))}
         </div>

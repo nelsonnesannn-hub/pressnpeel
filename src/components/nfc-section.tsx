@@ -17,12 +17,11 @@ export default function NfcSection() {
           {/* Copy */}
           <div>
             <span
-              className="mb-4 inline-block rounded-full px-4 py-1.5 text-xs font-semibold uppercase tracking-widest"
-              style={{ color: "#0f172a", backgroundColor: "#FFD60A" }}
+              className="comic-eyebrow mb-4"
             >
               NFC Keychains
             </span>
-            <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            <h2 className="font-display text-4xl uppercase tracking-wide text-white sm:text-5xl">
               Tap to Open.{" "}
               <span
                 className="bg-clip-text text-transparent"
@@ -79,7 +78,7 @@ export default function NfcSection() {
           {/* Visual */}
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
-              <span className="block overflow-hidden rounded-2xl border border-slate-800/70 bg-white">
+              <span className="block overflow-hidden rounded-xl border-[3px] border-black bg-white shadow-[5px_5px_0_#FFD60A]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/images/work/keychains/07.jpg"
@@ -88,7 +87,7 @@ export default function NfcSection() {
                   loading="lazy"
                 />
               </span>
-              <span className="block overflow-hidden rounded-2xl border border-slate-800/70 bg-white">
+              <span className="block overflow-hidden rounded-xl border-[3px] border-black bg-white shadow-[5px_5px_0_#FFD60A]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/images/work/keychains/18.jpg"
@@ -104,7 +103,7 @@ export default function NfcSection() {
               controls
               preload="metadata"
               playsInline
-              className="aspect-video w-full rounded-2xl border border-slate-800/70 bg-slate-950 object-cover"
+              className="aspect-video w-full rounded-xl border-[3px] border-black bg-slate-950 object-cover shadow-[5px_5px_0_#FFD60A]"
             />
           </div>
         </div>

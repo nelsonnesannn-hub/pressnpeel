@@ -38,7 +38,7 @@ export default function AboutPage() {
   return (
     <div className="mx-auto max-w-7xl px-6 py-16">
       <div className="mx-auto mb-16 max-w-3xl text-center">
-        <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl">
+        <h1 className="font-display text-5xl uppercase tracking-wide text-white sm:text-6xl">
           About Press N Peel
         </h1>
         <p className="mt-6 text-lg leading-relaxed text-slate-400">
@@ -50,7 +50,7 @@ export default function AboutPage() {
       </div>
 
       <div className="mb-16 flex justify-center">
-        <span className="inline-flex w-72 items-center justify-center overflow-hidden rounded-3xl bg-white p-6 shadow-2xl">
+        <span className="inline-flex w-72 items-center justify-center overflow-hidden rounded-2xl border-[3px] border-black bg-white p-6 shadow-[8px_8px_0_#FFD60A]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/press-n-peel-logo-light.jpg"
@@ -64,7 +64,7 @@ export default function AboutPage() {
         {SERVICES.map((s) => (
           <article
             key={s.title}
-            className="group overflow-hidden rounded-2xl border border-slate-800/70 bg-slate-900/40 transition-all hover:border-[#FFD60A]/30 hover:shadow-lg"
+            className="comic-panel comic-panel-interactive group overflow-hidden"
           >
             <span className="block overflow-hidden bg-slate-800/60">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -76,17 +76,17 @@ export default function AboutPage() {
               />
             </span>
             <div className="p-6">
-              <h2 className="text-xl font-semibold text-white">{s.title}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-slate-400">{s.body}</p>
+              <h2 className="font-display text-2xl uppercase tracking-wide text-slate-900">{s.title}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">{s.body}</p>
             </div>
           </article>
         ))}
-        <article className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#FFD60A]/40 bg-[#FFD60A]/10 p-6 transition-all hover:border-[#FFD60A]/60">
+        <article className="speech-bubble mb-4 flex flex-col justify-between overflow-hidden p-6">
           <div>
-            <h2 className="text-xl font-semibold text-white">
+            <h2 className="font-display text-2xl uppercase tracking-wide text-slate-900">
               Have a design ready?
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-300">
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
               Upload your artwork and we&apos;ll turn it around. Or browse our
               standard products for ready-to-order options.
             </p>
@@ -94,28 +94,28 @@ export default function AboutPage() {
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
               href="/order"
-              className="rounded-xl px-5 py-2.5 text-sm font-semibold text-slate-950 shadow-lg transition-transform hover:scale-[1.03]"
+              className="comic-btn rounded-xl px-5 py-2.5 text-sm font-semibold text-slate-950"
               style={{ backgroundColor: "#FFD60A" }}
             >
               Upload Your Design
             </Link>
             <Link
               href="/products"
-              className="rounded-xl border border-slate-700 px-5 py-2.5 text-sm font-medium text-slate-300 transition-colors hover:bg-slate-900/60 hover:text-white"
+              className="comic-btn rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-slate-900"
             >
               View Products
             </Link>
           </div>
         </article>
       </div>
-      <div className="mx-auto mt-16 max-w-3xl rounded-2xl border border-slate-800/70 bg-slate-900/40 p-8 text-center">
-        <h2 className="text-xl font-bold text-white">Business details</h2>
-        <p className="mt-4 text-sm leading-relaxed text-slate-400">
+      <div className="comic-panel mx-auto mt-16 max-w-3xl p-8 text-center">
+        <h2 className="font-display text-2xl uppercase tracking-wide text-slate-900">Business details</h2>
+        <p className="mt-4 text-sm leading-relaxed text-slate-600">
           Press N Peel is a registered business in Singapore — UEN
           53510880W. We work to order, so there is no shop to visit and no
           address listed.
         </p>
-        <p className="mt-2 text-sm leading-relaxed text-slate-400">
+        <p className="mt-2 text-sm leading-relaxed text-slate-600">
           Contact hours: 9 AM – 9 PM. Prices are in SGD. We are not
           GST-registered, so no GST is charged.
         </p>

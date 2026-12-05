@@ -53,7 +53,7 @@ function WhatsAppIcon({ className }: { className?: string }) {
 
 export function Header() {
   return (
-    <nav className="sticky top-0 z-50 border-b border-slate-800/70 bg-slate-950">
+    <nav className="sticky top-0 z-50 border-b-[3px] border-[#FFD60A] bg-slate-950">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-6 py-3">
         <Link href="/" className="group flex items-center gap-2" aria-label="Press N Peel home">
           <span className="inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-white shadow-lg ring-1 ring-slate-800 transition-transform group-hover:scale-105">
@@ -64,12 +64,12 @@ export function Header() {
               className="h-full w-full object-cover"
             />
           </span>
-          <span className="text-lg font-semibold tracking-tight text-white">
+          <span className="font-display text-2xl uppercase tracking-wide text-white">
             Press N Peel
           </span>
         </Link>
 
-        <ul className="hidden items-center gap-6 text-sm font-medium text-slate-300 lg:flex">
+        <ul className="hidden items-center gap-6 text-sm font-bold uppercase tracking-wide text-slate-300 lg:flex">
           {/* Products dropdown — the shop categories */}
           <li className="group relative">
             <Link
@@ -92,7 +92,7 @@ export function Header() {
               </svg>
             </Link>
             <div className="invisible absolute left-0 top-full z-50 w-72 pt-2 opacity-0 transition-all duration-150 group-hover:visible group-hover:opacity-100">
-              <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 p-2 shadow-2xl">
+              <div className="overflow-hidden rounded-2xl border-[3px] border-black bg-slate-950 p-2 shadow-[6px_6px_0_#FFD60A]">
                 {NAV_CATEGORIES.map((category) => (
                   <Link
                     key={category.slug}
@@ -132,7 +132,7 @@ export function Header() {
           </a>
           <Link
             href="/order"
-            className="hidden items-center justify-center rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-950 shadow transition-transform hover:scale-[1.02] md:inline-flex"
+            className="comic-btn hidden items-center justify-center px-4 py-2.5 text-sm font-semibold text-slate-950 md:inline-flex"
             style={{ backgroundColor: BRONZE }}
           >
             Start Order
@@ -195,7 +195,7 @@ export function CartChrome() {
 
 export function Footer() {
   return (
-    <footer className="border-t border-slate-800/60 bg-slate-950">
+    <footer className="border-t-[3px] border-[#FFD60A] bg-slate-950">
       <div className="mx-auto max-w-7xl px-6 py-8">
         <div className="flex flex-col items-center gap-6 lg:flex-row lg:justify-between">
           <div className="flex items-center gap-2 text-white">
@@ -207,7 +207,7 @@ export function Footer() {
                 className="h-full w-full object-cover"
               />
             </span>
-            <span className="text-base font-semibold tracking-tight">Press N Peel</span>
+            <span className="font-display text-xl uppercase tracking-wide">Press N Peel</span>
           </div>
 
           <nav className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-slate-400" aria-label="Footer">

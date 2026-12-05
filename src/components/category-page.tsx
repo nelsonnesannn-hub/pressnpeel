@@ -51,7 +51,7 @@ function SampleGrid({
       {samples.map((sample) => (
         <article
           key={sample.src + sample.caption}
-          className="group flex flex-col overflow-hidden rounded-2xl border border-slate-800/70 bg-slate-900/40 transition-all hover:border-[#FFD60A]/30 hover:bg-slate-900/70"
+          className="comic-panel comic-panel-interactive group flex flex-col overflow-hidden"
         >
           <span className="block overflow-hidden bg-slate-800/60">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -67,18 +67,17 @@ function SampleGrid({
             />
           </span>
           <div className="flex flex-1 flex-col p-5">
-            <p className="flex-1 text-sm font-medium leading-relaxed text-slate-200">
+            <p className="flex-1 text-sm font-medium leading-relaxed text-slate-800">
               {sample.caption}
             </p>
             {sample.badge ? (
-              <span className="mt-3 inline-flex w-fit rounded-full border border-[#FFD60A]/40 bg-[#FFD60A]/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#FFD60A]">
+              <span className="comic-eyebrow comic-eyebrow-sm mt-3">
                 {sample.badge}
               </span>
             ) : null}
             {sample.priceLabel ? (
               <p
-                className="mt-3 text-lg font-bold"
-                style={{ color: "#FFD60A" }}
+                className="mt-3 font-display text-2xl tracking-wide text-slate-900"
               >
                 {sample.priceLabel}
               </p>
@@ -88,7 +87,7 @@ function SampleGrid({
             ) : sample.orderHref ? (
               <Link
                 href={sample.orderHref}
-                className="mt-3 inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold text-slate-950 transition-transform hover:scale-[1.02]"
+                className="comic-btn mt-3 inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-slate-950"
                 style={{ backgroundColor: "#FFD60A" }}
               >
                 Buy Now
@@ -113,10 +112,10 @@ export default function CategoryPage({ category }: { category: Category }) {
     <div className="mx-auto max-w-7xl px-6 py-16">
       {/* Header */}
       <div className="mb-14 text-center">
-        <span className="mb-4 inline-block rounded-full border border-[#FFD60A]/30 bg-[#FFD60A]/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-[#FFD60A]">
+        <span className="comic-eyebrow mb-4">
           {category.tagline}
         </span>
-        <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl">
+        <h1 className="font-display text-5xl uppercase tracking-wide text-white sm:text-6xl">
           {category.title}
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-slate-400">
@@ -131,10 +130,10 @@ export default function CategoryPage({ category }: { category: Category }) {
       <section className="mb-16">
         <div className="mb-8 flex items-end justify-between gap-4">
           <div>
-            <span className="mb-2 inline-block rounded-full border border-[#FFD60A]/40 bg-[#FFD60A]/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-[#FACC15]">
+            <span className="comic-eyebrow comic-eyebrow-sm mb-2">
               Samples
             </span>
-            <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            <h2 className="font-display text-3xl uppercase tracking-wide text-white sm:text-4xl">
               What&apos;s Available
             </h2>
             {category.samplesIntro ? (
@@ -159,7 +158,7 @@ export default function CategoryPage({ category }: { category: Category }) {
             >
               {group.title ? (
                 <div className="mb-6">
-                  <h3 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
+                  <h3 className="font-display text-2xl uppercase tracking-wide text-white sm:text-3xl">
                     {group.title}
                   </h3>
                   <span
@@ -190,10 +189,10 @@ export default function CategoryPage({ category }: { category: Category }) {
       {category.colours && category.colours.length > 0 ? (
         <section className="mb-16">
           <div className="mx-auto max-w-3xl text-center">
-            <span className="mb-3 inline-block rounded-full border border-[#FFD60A]/40 bg-[#FFD60A]/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-[#FACC15]">
+            <span className="comic-eyebrow mb-3">
               Colours
             </span>
-            <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            <h2 className="font-display text-3xl uppercase tracking-wide text-white sm:text-4xl">
               Colour Options
             </h2>
             <p className="mt-3 text-slate-400">
@@ -203,7 +202,7 @@ export default function CategoryPage({ category }: { category: Category }) {
               {category.colours.map((colour) => (
                 <span
                   key={colour}
-                  className="rounded-full border border-slate-700 bg-slate-900 px-5 py-2.5 text-sm font-medium text-slate-200"
+                  className="rounded-lg border-[3px] border-black bg-white px-5 py-2.5 text-sm font-bold text-slate-900 shadow-[3px_3px_0_#FFD60A]"
                 >
                   {colour}
                 </span>
@@ -217,12 +216,11 @@ export default function CategoryPage({ category }: { category: Category }) {
       <section id="order" className="scroll-mt-24">
         <div className="mb-10 text-center">
           <span
-            className="mb-3 inline-block rounded-full px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-slate-950"
-            style={{ backgroundColor: "#FFD60A" }}
+            className="comic-eyebrow mb-3"
           >
             {comingSoon ? "Coming Soon" : buyProduct ? "Add to Cart" : "Custom Order"}
           </span>
-          <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+          <h2 className="font-display text-3xl uppercase tracking-wide text-white sm:text-4xl">
             {category.orderTitle}
           </h2>
           <p className="mx-auto mt-3 max-w-2xl text-slate-400">
@@ -236,8 +234,8 @@ export default function CategoryPage({ category }: { category: Category }) {
         </div>
 
         {comingSoon ? (
-          <div className="mx-auto max-w-2xl rounded-2xl border border-[#FFD60A]/30 bg-[#FFD60A]/10 p-10 text-center">
-            <h3 className="text-2xl font-bold text-white">
+          <div className="mx-auto max-w-2xl rounded-2xl border-[3px] border-black bg-[#FFD60A]/10 p-10 text-center shadow-[6px_6px_0_#FFD60A]">
+            <h3 className="font-display text-3xl uppercase tracking-wide text-white">
               {category.comingSoonTitle ??
                 (category.comingSoon
                   ? "Vinyl decals & HTV are coming soon."
@@ -250,7 +248,7 @@ export default function CategoryPage({ category }: { category: Category }) {
               href={WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-6 inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-slate-950"
+              className="comic-btn mt-6 inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-slate-950"
               style={{ backgroundColor: "#FFD60A" }}
             >
               Chat on WhatsApp
@@ -266,7 +264,7 @@ export default function CategoryPage({ category }: { category: Category }) {
                 className="mb-14 scroll-mt-24 last:mb-0"
               >
                 <div className="mb-6 text-center">
-                  <h3 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                  <h3 className="font-display text-3xl uppercase tracking-wide text-white sm:text-4xl">
                     {section.title}
                   </h3>
                   {section.blurb ? (
@@ -296,7 +294,7 @@ export default function CategoryPage({ category }: { category: Category }) {
             );
           })
         ) : buyProduct ? (
-          <div className="mx-auto max-w-xl rounded-2xl border border-slate-800/70 bg-slate-900/40 p-8">
+          <div className="mx-auto max-w-xl rounded-2xl border-[3px] border-black bg-slate-900/40 p-8 shadow-[6px_6px_0_#FFD60A]">
             <AddToCartButton slug={buyProduct.slug} />
           </div>
         ) : (

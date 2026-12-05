@@ -24,8 +24,8 @@ export default function WorkGallery({ groups }: { groups: WorkGroup[] }) {
           onClick={() => setActive("all")}
           className={`rounded-xl px-4 py-2.5 text-sm font-semibold transition-all ${
             active === "all"
-              ? "text-slate-950"
-              : "border border-slate-700 text-slate-400 hover:text-white"
+              ? "comic-btn text-slate-950"
+              : "border-[3px] border-slate-700 text-slate-400 hover:text-white"
           }`}
           style={active === "all" ? { backgroundColor: "#FFD60A" } : undefined}
         >
@@ -38,8 +38,8 @@ export default function WorkGallery({ groups }: { groups: WorkGroup[] }) {
             onClick={() => setActive(g.id)}
             className={`rounded-xl px-4 py-2.5 text-sm font-semibold transition-all ${
               active === g.id
-                ? "text-slate-950"
-                : "border border-slate-700 text-slate-400 hover:text-white"
+                ? "comic-btn text-slate-950"
+                : "border-[3px] border-slate-700 text-slate-400 hover:text-white"
             }`}
             style={
               active === g.id ? { backgroundColor: "#FFD60A" } : undefined
@@ -56,8 +56,7 @@ export default function WorkGallery({ groups }: { groups: WorkGroup[] }) {
           <div key={g.id}>
             <div className="mb-6">
               <h3
-                className="text-xl font-semibold sm:text-2xl"
-                style={{ color: "#FACC15" }}
+                className="font-display text-2xl uppercase tracking-wide text-[#FACC15] sm:text-3xl"
               >
                 {g.title}
               </h3>
@@ -70,7 +69,7 @@ export default function WorkGallery({ groups }: { groups: WorkGroup[] }) {
               {g.items.map((item) => (
                 <figure
                   key={item.src}
-                  className="group overflow-hidden rounded-2xl border border-slate-800/70 bg-slate-900/40 transition-all hover:border-[#FFD60A]/40 hover:shadow-lg"
+                  className="comic-panel comic-panel-interactive group overflow-hidden"
                 >
                   <Link
                     href={item.href ?? g.href}
@@ -86,7 +85,7 @@ export default function WorkGallery({ groups }: { groups: WorkGroup[] }) {
                         loading="lazy"
                       />
                     </span>
-                    <figcaption className="px-3 py-2.5 text-xs leading-snug text-slate-400">
+                    <figcaption className="px-3 py-2.5 text-xs font-medium leading-snug text-slate-700">
                       {item.caption}
                     </figcaption>
                   </Link>
