@@ -130,7 +130,7 @@ function viewFromSession(session: Stripe.Checkout.Session): OrderView {
       .filter(Boolean)
       .join("\n"),
     items: null,
-    fees: m.sheetFee && Number(m.sheetFee) > 0 ? [{ label: "Kiss cut sheet fee", amountCents: Math.round(Number(m.sheetFee) * 100) }] : null,
+    fees: null,
     deliveryFeeCents:
       m.deliveryFee && Number(m.deliveryFee) > 0
         ? Math.round(Number(m.deliveryFee) * 100)

@@ -133,7 +133,6 @@ export function buildOrderNotification(order: OrderNotification): string {
 export type CartNotification = {
   orderId: number | null;
   lines: CartItem[];
-  sheetFee: number;
   delivery: DeliveryQuote;
   discountCode: string;
   discountPercent: number;
@@ -162,13 +161,12 @@ export function buildCartNotification(order: CartNotification): string {
     const unit =
       item.kind === "fixed"
         ? `${formatCents(item.unitCents)} each`
+        : item.custom?.type === "kiss-cut"
+        ? `${formatCents(item.unitCents)} per sheet`
         : `${formatCents(item.unitCents)} per sticker`;
     lines.push(
       `• ${escapeHtml(item.name)} — ${escapeHtml(item.detail)}\n  ${item.quantity} × ${unit} = <b>${formatCents(item.lineCents)}</b>`
     );
-  }
-  if (order.sheetFee > 0) {
-    lines.push(`• Kiss cut sheet fee = <b>${formatCents(order.sheetFee)}</b>`);
   }
   if (order.delivery.feeCents > 0) {
     const why = order.delivery.urgent ? " (incl. SGD $2.25 urgent next day)" : "";
@@ -182,7 +180,7 @@ export function buildCartNotification(order: CartNotification): string {
       })`
     );
   }
-  lines.push(`Subtotal: <b>${formatCents(order.totalCents + order.discountCents - order.sheetFee - order.delivery.feeCents)}</b>`);
+  lines.push(`Subtotal: <b>${formatCents(order.totalCents + order.discountCents - order.delivery.feeCents)}</b>`);
   if (order.discountCents > 0) {
     lines.push(
       `Discount (${escapeHtml(order.discountCode)} −${order.discountPercent}%): −<b>${formatCents(order.discountCents)}</b>`

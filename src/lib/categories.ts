@@ -262,7 +262,7 @@ export const categories: Category[] = [
         id: "kiss-cut",
         title: "Kiss cut",
         blurb:
-          "Sticker sheets with peelable stickers, used as labels. SGD $0.20 per sticker + a sheet fee — A6 SGD $2.55, A5 SGD $3.45, A4 SGD $4.55, A3 SGD $6.50. Same price for every vinyl.",
+          "Sticker sheets with peelable stickers, used as labels. Flat rate per sheet — A6 SGD $2.55, A5 SGD $3.45, A4 SGD $4.55, A3 SGD $6.50. Any number of stickers on the sheet. Same price for every vinyl.",
         samples: [
           {
             src: "/images/kiss-cut-sample-shazana-shaik.jpg",

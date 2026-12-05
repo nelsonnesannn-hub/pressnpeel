@@ -25,12 +25,12 @@ export function formatSGD(amount: number): string {
 }
 
 // ---- Kiss-cut sticker pricing -------------------------------------------
-// Kiss-cut stickers are ordered BY SHEET, not by a fit calculation:
-//   order total = the picked sheet size's fee (one fee per sheet)
-//                 + $0.20 per sticker on the sheet, flat for every vinyl.
-// The vinyl type, sticker size and shape are still chosen — they decide what
-// gets printed and how Nelson lays the sheet out — but they do not change
-// the price. There is NO fit restriction: whatever count the customer types
+// Kiss-cut stickers are ordered BY SHEET at a flat rate: one fee per sheet,
+// whatever the number of stickers on it (Nelson, 5 Dec 2026 — the old
+// $0.20 per sticker is gone, the price was running too high). The vinyl
+// type, sticker size and shape are still chosen — they decide what gets
+// printed and how Nelson lays the sheet out — but they do not change the
+// price. There is NO fit restriction: whatever count the customer types
 // is accepted, and Nelson sorts out the layout with them if it cannot be
 // done on the picked size.
 
@@ -57,9 +57,6 @@ export function sheetFeeCentsFor(size: SheetSize): number {
   return SHEET_SIZES.find((s) => s.size === size)?.feeCents ?? 0;
 }
 
-/** Flat per-sticker charge for kiss cut, in cents — same for every vinyl. */
-export const KISS_CUT_PER_STICKER_CENTS = 20;
-
 const KISS_CUT_BASE_SIZE_CM = 5;
 
 /** Parse a size string ("5", "5.5") into cm; falls back to the 5cm floor. */
@@ -69,9 +66,10 @@ export function kissCutSizeCm(size: string): number {
 }
 
 /**
- * Kiss-cut order total in whole cents: the picked sheet size's fee + $0.20
- * per sticker. Null without a sticker count or a picked sheet size. There is
- * no fit check — any count is accepted and Nelson sorts out the layout.
+ * Kiss-cut order total in whole cents: the picked sheet size's flat fee —
+ * one fee per sheet, whatever the sticker count. Null without a sticker
+ * count or a picked sheet size. There is no fit check — any count is
+ * accepted and Nelson sorts out the layout.
  */
 export function kissCutTotalCents(
   stickerCount: number,
@@ -80,7 +78,7 @@ export function kissCutTotalCents(
   const count = Math.floor(Number(stickerCount));
   if (!Number.isFinite(count) || count < 1) return null;
   if (!isSheetSize(sheetSize)) return null;
-  return count * KISS_CUT_PER_STICKER_CENTS + sheetFeeCentsFor(sheetSize);
+  return sheetFeeCentsFor(sheetSize);
 }
 
 // ---- NFC keychain pricing ----------------------------------------------

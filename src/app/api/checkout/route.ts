@@ -12,7 +12,6 @@ import {
   customItemFromInput,
   recomputeLineCents,
   roundCents,
-  sheetFeeFor,
   type CartItem,
 } from "@/lib/cart";
 import {
@@ -429,9 +428,10 @@ function rebuildItem(raw: IncomingItem): CartItem | null {
   if (!c) return null;
   // One pricing rule for client and server: rebuild the line with the same
   // helper the add-to-cart forms use. That keeps the sheet size (and its
-  // fee), the pack contents, and the flat $0.20 kiss-cut rate from drifting
-  // between the two — the sheet fee was display-only at checkout until this
-  // was carried through, because the payload used to drop the sheet size.
+  // flat-rate fee), the pack contents, and the kiss-cut pricing from
+  // drifting between the two — the sheet fee was display-only at checkout
+  // until this was carried through, because the payload used to drop the
+  // sheet size.
   const item = customItemFromInput({
     type: c.type,
     finish: c.finish,
@@ -511,7 +511,6 @@ async function handleCartCheckout(req: NextRequest, body: CartBody) {
     ...item,
     lineCents: recomputeLineCents(item),
   }));
-  const sheetFee = sheetFeeFor(lines);
   const subtotal = lines.reduce((sum, item) => sum + item.lineCents, 0);
   const hasCustom = lines.some((item) => item.kind === "custom");
   const captureMethod = hasCustom ? "manual" : "automatic";
@@ -542,11 +541,11 @@ async function handleCartCheckout(req: NextRequest, body: CartBody) {
 
   const discountCents =
     promotionCodeId && discountPercent
-      ? Math.round(((subtotal + sheetFee) * discountPercent) / 100)
+      ? Math.round((subtotal * discountPercent) / 100)
       : 0;
   // The delivery charge is added AFTER the discount: the code is a percentage
-  // off the products (and the sheet fee), never off the delivery.
-  const totalCents = Math.max(0, subtotal + sheetFee - discountCents + deliveryCents);
+  // off the products, never off the delivery.
+  const totalCents = Math.max(0, subtotal - discountCents + deliveryCents);
   const total = totalCents / 100;
 
   // Pull the design files before the ping so the documents reach Nelson.
@@ -642,21 +641,14 @@ async function handleCartCheckout(req: NextRequest, body: CartBody) {
           : undefined,
       })),
       fees:
-        sheetFee > 0 || deliveryCents > 0
+        deliveryCents > 0
           ? [
-              ...(sheetFee > 0
-                ? [{ label: "Kiss cut sheet fee", amountCents: sheetFee }]
-                : []),
-              ...(deliveryCents > 0
-                ? [
-                    {
-                      label: delivery.urgent
-                        ? "Delivery (urgent next day, vinyl sheets)"
-                        : "Delivery (weekends)",
-                      amountCents: deliveryCents,
-                    },
-                  ]
-                : []),
+              {
+                label: delivery.urgent
+                  ? "Delivery (urgent next day, vinyl sheets)"
+                  : "Delivery (weekends)",
+                amountCents: deliveryCents,
+              },
             ]
           : [],
       discountCents: discountCents || undefined,
@@ -698,7 +690,6 @@ async function handleCartCheckout(req: NextRequest, body: CartBody) {
       ? buildCartNotification({
           orderId,
           lines,
-          sheetFee,
           delivery: {
             feeCents: deliveryCents,
             baseCents: delivery.baseCents,
@@ -819,22 +810,7 @@ async function handleCartCheckout(req: NextRequest, body: CartBody) {
       };
     });
 
-    // The sheet fee is order-level, so it is its own Stripe line.
-    if (sheetFee > 0) {
-      lineItems.push({
-        quantity: 1,
-        price_data: {
-          currency: "sgd",
-          unit_amount: sheetFee,
-          product_data: {
-            name: "Kiss cut sheet fee",
-            description: "Sheet fee for the kiss-cut sheets.",
-          },
-        },
-      });
-    }
-
-    // Delivery is order-level too — its own Stripe line, so the session's
+    // Delivery is order-level — its own Stripe line, so the session's
     // amount_total matches the cart total exactly.
     if (deliveryCents > 0) {
       const vinylPacks = vinylPackCountFor(lines);
@@ -875,7 +851,6 @@ async function handleCartCheckout(req: NextRequest, body: CartBody) {
         itemCount: String(lines.length),
         captureMethod,
         subtotal: (subtotal / 100).toFixed(2),
-        sheetFee: (sheetFee / 100).toFixed(2),
         deliveryFee: (deliveryCents / 100).toFixed(2),
         deliveryUrgent: delivery.urgent ? "1" : "0",
         discountCode: promotionCodeId ? discountCode : "",
