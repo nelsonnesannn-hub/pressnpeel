@@ -348,7 +348,7 @@ export default async function OrderSuccessPage({ searchParams }: Props) {
                   <div key={fee.label} className="flex justify-between gap-4">
                     <dt className="text-slate-500">{fee.label}</dt>
                     <dd className="font-medium text-white">
-                      {formatCents(fee.amountCents)} SGD
+                      {formatCents(fee.amountCents)}
                     </dd>
                   </div>
                 ))
@@ -359,7 +359,7 @@ export default async function OrderSuccessPage({ searchParams }: Props) {
                   Delivery{view.deliveryUrgent ? " (urgent next day)" : " (weekends)"}
                 </dt>
                 <dd className="font-medium text-white">
-                  {formatCents(view.deliveryFeeCents)} SGD
+                  {formatCents(view.deliveryFeeCents)}
                 </dd>
               </div>
             ) : null}

@@ -186,7 +186,7 @@ export function buildCartNotification(order: CartNotification): string {
       `Discount (${escapeHtml(order.discountCode)} −${order.discountPercent}%): −<b>${formatCents(order.discountCents)}</b>`
     );
   }
-  lines.push(`Total: <b>${formatCents(order.totalCents)} SGD</b>`);
+  lines.push(`Total: <b>${formatCents(order.totalCents)}</b>`);
   lines.push(`Capture: <b>${escapeHtml(order.captureLabel)}</b>`);
   if (order.captureMethod === "manual") {
     lines.push(
