@@ -4,7 +4,7 @@
 // and a grand total. Opens from the header cart icon.
 import Link from "next/link";
 import { useEffect } from "react";
-import { formatCents, recomputeLineCents, sheetFeeFor } from "@/lib/cart";
+import { formatCents, recomputeLineCents } from "@/lib/cart";
 import { DELIVERY_NOTE, deliveryFor, deliveryLabel } from "@/lib/delivery";
 import { useCart } from "./cart-store";
 
@@ -25,10 +25,6 @@ export default function CartDrawer() {
 
   const lines = items.map((item) => ({ ...item, lineCents: recomputeLineCents(item) }));
   const subtotal = lines.reduce((sum, item) => sum + item.lineCents, 0);
-  // The kiss-cut sheet fee is an order-level charge (one per sheet, and one
-  // per kiss-cut sheet inside a pack) — it belongs in the total the drawer
-  // shows, not just on the checkout page.
-  const sheetFee = sheetFeeFor(lines);
   const delivery = deliveryFor(lines);
 
   return (
@@ -165,14 +161,6 @@ export default function CartDrawer() {
                 {formatCents(subtotal)}
               </span>
             </div>
-            {sheetFee > 0 ? (
-              <div className="mb-2 flex items-center justify-between text-sm">
-                <span className="text-slate-400">Sheet fee (kiss cut)</span>
-                <span className="font-semibold text-white">
-                  {formatCents(sheetFee)}
-                </span>
-              </div>
-            ) : null}
             <div className="mb-3 flex items-center justify-between text-sm">
               <span className="text-slate-400">{deliveryLabel(delivery)}</span>
               <span
@@ -192,7 +180,7 @@ export default function CartDrawer() {
               className="flex w-full items-center justify-center rounded-xl py-3 text-sm font-semibold text-slate-950 transition-transform hover:scale-[1.01]"
               style={{ backgroundColor: "#FFD60A" }}
             >
-              Checkout — {formatCents(subtotal + sheetFee + delivery.feeCents)}
+              Checkout — {formatCents(subtotal + delivery.feeCents)}
             </Link>
             <p className="mt-2 text-center text-xs text-slate-500">
               The total is confirmed on the checkout page.

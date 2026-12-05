@@ -6,14 +6,14 @@
 // either a set of die-cut stickers (vinyl, size, count, shape) or a
 // kiss-cut sheet (sheet size, vinyl, size, count, shape, design files,
 // layout notes — the new kiss-cut rules: no fit blocking, count is the
-// typed number, sheet fee + $0.20 per sticker). A pack can be only die-cut,
-// only kiss-cut, or a mix. They check out the whole pack as one order.
+// typed number, flat rate: one sheet fee, whatever the sticker count). A
+// pack can be only die-cut, only kiss-cut, or a mix. They check out the
+// whole pack as one order.
 //
 // Pricing: each item at its own rate, then the $1.50 pack fee once on top
 // of the whole pack. Pack total = sum of items + $1.50. Each kiss-cut
-// sheet's fee is inside that sheet's price, so the total shown here is the
-// all-in total the customer pays (the cart shows the sheet fees as their
-// own line, as for standalone kiss-cut orders).
+// sheet's flat fee is inside that sheet's price, so the total shown here
+// is the all-in total the customer pays.
 //
 // Backing options are out of scope — there are no backing choices here.
 import Link from "next/link";
@@ -566,8 +566,8 @@ export default function StickerPackBuilder({
                 {addKind === "kiss-cut" ? (
                   <span className="text-slate-500">
                     {" "}
-                    — {formatCents(sheetFeeCentsFor(sheetSize))} sheet fee +{" "}
-                    {countNum} × SGD $0.20
+                    — flat {formatCents(sheetFeeCentsFor(sheetSize))} per{" "}
+                    {sheetSize} sheet
                   </span>
                 ) : (
                   <span className="text-slate-500">

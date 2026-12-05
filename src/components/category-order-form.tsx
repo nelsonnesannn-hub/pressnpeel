@@ -5,7 +5,6 @@ import { useState } from "react";
 import type { Category, OrderFormConfig, QuoteUploadField } from "@/lib/categories";
 import { VINYL_FINISHES } from "@/lib/categories";
 import {
-  KISS_CUT_PER_STICKER_CENTS,
   SHEET_SIZES,
   formatSGD,
   kissCutSizeCm,
@@ -128,10 +127,10 @@ export default function CategoryOrderForm({
     Boolean(config.sizeShape) &&
     (!config.sizeShapeItems || config.sizeShapeItems.includes(item));
 
-  // Kiss-cut is ordered by the sheet: the picked sheet size's fee + $0.20
-  // per sticker, flat for every vinyl. The sticker count comes from the
-  // typed number; the uploaded files are just the designs. There is no fit
-  // restriction — any count is accepted and Nelson sorts out the layout.
+  // Kiss-cut is ordered by the sheet at a flat rate: the picked sheet
+  // size's fee, whatever the sticker count. The sticker count comes from
+  // the typed number; the uploaded files are just the designs. There is no
+  // fit restriction — any count is accepted and Nelson sorts out the layout.
   const kissCut = Boolean(config.kissCutPricing);
   const sizeCm = kissCutSizeCm(size);
   const stickerCount = Math.max(1, Math.floor(Number(quantity)) || 1);
@@ -223,7 +222,6 @@ export default function CategoryOrderForm({
       fd.append("stickerCount", String(stickerCount));
       fd.append("sheetSize", sheetSize);
       if (totalCents != null) {
-        fd.append("pricePerSticker", formatSGD(KISS_CUT_PER_STICKER_CENTS / 100));
         fd.append("priceTotal", formatSGD(totalCents / 100));
       }
     }
@@ -467,23 +465,18 @@ export default function CategoryOrderForm({
             {stickerCount} sticker{stickerCount === 1 ? "" : "s"}
             {vinyl ? ` · ${vinyl}` : ""} · {sheetSize} sheet
           </p>
-          <div className="mt-3 flex flex-wrap items-end justify-between gap-2">
-            <p className="text-sm text-slate-400">
-              <span className="text-lg font-semibold text-white">
-                {formatSGD(KISS_CUT_PER_STICKER_CENTS / 100)}
-              </span>{" "}
-              per sticker
-            </p>
-            <p className="text-sm text-slate-400">
-              {stickerCount} sticker{stickerCount === 1 ? "" : "s"}
-            </p>
-          </div>
+          <p className="mt-3 text-sm text-slate-400">
+            <span className="text-lg font-semibold text-white">
+              {formatSGD(sheetFee / 100)}
+            </span>{" "}
+            per sheet — flat rate
+          </p>
           <p className="mt-2 text-2xl font-bold text-[#FFD60A]">
             Total {totalCents != null ? formatSGD(totalCents / 100) : "—"}
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            Includes the {formatSGD(sheetFee / 100)} {sheetSize} sheet fee.
-            SGD $0.20 per sticker, same for every vinyl.
+            Flat rate — {formatSGD(sheetFee / 100)} per {sheetSize} sheet,
+            any number of stickers. Same price for every vinyl.
           </p>
         </div>
       ) : null}

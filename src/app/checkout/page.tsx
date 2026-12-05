@@ -9,7 +9,6 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import {
   formatCents,
   recomputeLineCents,
-  sheetFeeFor,
   type CartItem,
 } from "@/lib/cart";
 import {
@@ -105,15 +104,14 @@ function CheckoutInner() {
   );
 
   const subtotal = lines.reduce((sum, item) => sum + item.lineCents, 0);
-  const sheetFee = sheetFeeFor(lines);
   // Display-only here — /api/checkout recomputes all of it server-side.
   const delivery = deliveryFor(lines, urgent, true);
   const vinylPacks = vinylPackCountFor(lines);
   const pieces = pieceCountFor(lines);
   const discount = appliedDiscount
-    ? Math.round(((subtotal + sheetFee) * appliedDiscount.percentOff) / 100)
+    ? Math.round((subtotal * appliedDiscount.percentOff) / 100)
     : 0;
-  const total = subtotal + sheetFee - discount + delivery.feeCents;
+  const total = subtotal - discount + delivery.feeCents;
   const hasCustom = lines.some((item) => item.kind === "custom");
   const customLines = lines.filter((item) => item.kind === "custom");
   const tokenByItemId = useMemo(() => tokensForItems(lines, uploads), [lines, uploads]);
@@ -581,16 +579,6 @@ function CheckoutInner() {
               <dt className="text-slate-400">Subtotal</dt>
               <dd className="font-medium text-white">{formatCents(subtotal)}</dd>
             </div>
-            {sheetFee > 0 ? (
-              <div className="flex justify-between gap-4">
-                <dt className="text-slate-400">
-                  Sheet fee ({lines.some((i) => i.custom?.type === "kiss-cut")
-                    ? "kiss cut"
-                    : "order"})
-                </dt>
-                <dd className="font-medium text-white">{formatCents(sheetFee)}</dd>
-              </div>
-            ) : null}
             <div className="flex justify-between gap-4">
               <dt className="text-slate-400">{deliveryLabel(delivery)}</dt>
               <dd

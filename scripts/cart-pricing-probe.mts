@@ -5,13 +5,11 @@ import {
   formatCents,
   formatUnitCents,
   lineCentsForQuantity,
-  sheetFeeFor,
   stickerUnitCents,
   sizeOptions,
   mergeItems,
   itemCount,
 } from "../src/lib/cart";
-import type { CartItem } from "../src/lib/cart";
 
 let failures = 0;
 function check(label: string, actual: unknown, expected: unknown) {
@@ -22,33 +20,44 @@ function check(label: string, actual: unknown, expected: unknown) {
 
 // --- fixed products ---
 check("NFC x2", fixedItemFromCatalog("nfc-keychains", "4x4", 2)?.lineCents, 1020);
-check("acrylic x3", fixedItemFromCatalog("acrylic-keychains", "5x5", 3)?.lineCents, 1260);
+check("acrylic not buyable (hidden, NFC only)", Boolean(fixedItemFromCatalog("acrylic-keychains", "5x5", 3)), false);
 check("vinyl matte x1", fixedItemFromCatalog("printable-vinyl", "matte-white", 1)?.lineCents, 1020);
 check("vinyl confetti x2", fixedItemFromCatalog("printable-vinyl", "confetti-holographic", 2)?.lineCents, 2250);
 check("min qty clamp (custom-stickers not buyable)", fixedItemFromCatalog("custom-stickers", "matte", 5), null);
 check("unknown product", fixedItemFromCatalog("nope", "x", 1), null);
 
-// --- kiss cut ---
-const kissMatte5 = customItemFromInput({
+// --- kiss cut: flat rate — one sheet fee, whatever the sticker count ---
+const kissA6 = customItemFromInput({
+  type: "kiss-cut", finish: "Matte vinyl white", size: "5", stickerCount: 10, sheetSize: "A6",
+  files: [{ name: "a.png", size: 1, type: "image/png" }],
+});
+check("kiss A6 x10 unit = sheet fee", kissA6?.unitCents, 255);
+check("kiss A6 x10 line = sheet fee", kissA6?.lineCents, 255);
+check("kiss A6 x100 line still = sheet fee", customItemFromInput({
+  type: "kiss-cut", finish: "Matte vinyl white", size: "5", stickerCount: 100, sheetSize: "A6",
+  files: [{ name: "a.png", size: 1, type: "image/png" }],
+})?.lineCents, 255);
+check("kiss A3 line = A3 fee", customItemFromInput({
+  type: "kiss-cut", finish: "Matte vinyl white", size: "5", stickerCount: 10, sheetSize: "A3",
+  files: [{ name: "a.png", size: 1, type: "image/png" }],
+})?.lineCents, 650);
+check("kiss no sheet size -> blocked", customItemFromInput({
   type: "kiss-cut", finish: "Matte vinyl white", size: "5", stickerCount: 10,
   files: [{ name: "a.png", size: 1, type: "image/png" }],
-});
-check("kiss matte 5cm x10 unit", kissMatte5?.unitCents, 70);
-check("kiss matte 5cm x10 line (stickers only)", kissMatte5?.lineCents, 700);
-check("kiss matte 5cm x10 + sheet fee", sheetFeeFor([kissMatte5!].filter(Boolean) as CartItem[]), 300);
-check("kiss 5.5cm matte unit (half cent)", stickerUnitCents("Matte vinyl white", "5.5"), 72.5);
-const kiss55 = customItemFromInput({
-  type: "kiss-cut", finish: "Matte vinyl white", size: "5.5", stickerCount: 10,
+}), null);
+check("kiss no file -> blocked", customItemFromInput({
+  type: "kiss-cut", finish: "Matte vinyl white", size: "5", stickerCount: 10, sheetSize: "A6", files: [],
+})?.custom?.files.length === 0, true);
+// Die-cut unit prices (the per-sticker rates kiss-cut no longer uses).
+check("die 5.5cm matte unit (half cent)", stickerUnitCents("Matte vinyl white", "5.5"), 72.5);
+const die55 = customItemFromInput({
+  type: "die-cut", finish: "Matte vinyl white", size: "5.5", stickerCount: 10,
   files: [{ name: "a.png", size: 1, type: "image/png" }],
 });
-check("kiss 5.5cm matte x10 line (rounds to whole cent)", kiss55?.lineCents, 725);
-check("kiss 5.5cm x10 + fee", (kiss55?.lineCents ?? 0) + sheetFeeFor((kiss55 ? [kiss55] : []) as CartItem[]), 1025);
-check("kiss 4cm pays the 5cm floor", stickerUnitCents("Glossy vinyl white", "4"), 90);
-check("kiss 6cm glossy", stickerUnitCents("Glossy vinyl white", "6"), 95);
-check("kiss 10cm holo", stickerUnitCents("Silver holographic vinyl", "10"), 160);
-check("no file -> blocked", customItemFromInput({
-  type: "kiss-cut", finish: "Matte vinyl white", size: "5", stickerCount: 10, files: [],
-})?.custom?.files.length === 0, true);
+check("die 5.5cm matte x10 line (rounds to whole cent)", die55?.lineCents, 725);
+check("die 4cm pays the 5cm floor", stickerUnitCents("Glossy vinyl white", "4"), 90);
+check("die 6cm glossy", stickerUnitCents("Glossy vinyl white", "6"), 95);
+check("die 10cm holo", stickerUnitCents("Silver holographic vinyl", "10"), 160);
 void lineCentsForQuantity;
 
 // --- die cut ---
@@ -57,7 +66,6 @@ const die = customItemFromInput({
   files: [{ name: "b.png", size: 1, type: "image/png" }],
 });
 check("die gold 5cm x20", die?.lineCents, 2200);
-check("die has no sheet fee", sheetFeeFor([die!]), 0);
 
 // --- sticker packs ---
 const packs = customItemFromInput({
@@ -75,18 +83,19 @@ check("packs 2 x 4 matte", packs2?.lineCents, 2 * (280 + 150));
 check("size options 4-10", sizeOptions(10), ["4", "4.5", "5", "5.5", "6", "6.5", "7", "7.5", "8", "8.5", "9", "9.5", "10"]);
 
 // --- recompute / merge ---
-const merged = mergeItems([kissMatte5!], [kissMatte5!]);
+// Merging two identical kiss-cut A6 lines = 2 sheets at the flat fee.
+const merged = mergeItems([kissA6!], [kissA6!]);
 check("merge same line", merged.length, 1);
-check("merge quantity", merged[0].quantity, 20);
-check("item count", itemCount(merged), 20);
-check("merge recomputes the line", merged[0].lineCents, 1400);
+check("merge quantity (sheets)", merged[0].quantity, 2);
+check("item count", itemCount(merged), 2);
+check("merge recomputes the line", merged[0].lineCents, 510);
 
 // --- spot checks from the brief ---
-check("SPOT 10 matte 5cm kiss-cut = $10.00", formatCents(kissMatte5!.lineCents + sheetFeeFor([kissMatte5!])), "$10.00");
-check("kiss 5.5cm x10 order total = $10.25", formatCents(kiss55!.lineCents + sheetFeeFor([kiss55!])), "$10.25");
-check("SPOT 2 NFC = $10.20", formatCents(fixedItemFromCatalog("nfc-keychains", "4x4", 2)!.lineCents), "$10.20");
-check("unit format whole cent", formatUnitCents(70), "$0.70");
-check("unit format half cent", formatUnitCents(72.5), "$0.725");
+check("SPOT 10 matte kiss-cut A6 = SGD $2.55", formatCents(kissA6!.lineCents), "SGD $2.55");
+check("SPOT die 5.5cm matte x10 = SGD $7.25", formatCents(die55!.lineCents), "SGD $7.25");
+check("SPOT 2 NFC = SGD $10.20", formatCents(fixedItemFromCatalog("nfc-keychains", "4x4", 2)!.lineCents), "SGD $10.20");
+check("unit format whole cent", formatUnitCents(70), "SGD $0.70");
+check("unit format half cent", formatUnitCents(72.5), "SGD $0.725");
 
 // --- delivery ---
 import {

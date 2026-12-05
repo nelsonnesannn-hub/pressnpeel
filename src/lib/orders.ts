@@ -31,7 +31,7 @@ export type OrderRecord = {
   quantity: number | null;
   /** Cart checkout: every line, with per-line totals in cents. */
   items: OrderItemRecord[] | null;
-  /** Cart checkout: order-level fees in cents (e.g. the kiss-cut sheet fee). */
+  /** Cart checkout: order-level fees in cents (e.g. delivery). */
   fees: OrderFeeRecord[] | null;
   /** Discount in cents (cart checkout). */
   discount_cents: number | null;

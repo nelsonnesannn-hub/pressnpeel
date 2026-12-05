@@ -7,8 +7,9 @@
 // helpers. Adding builds a cart line — it no longer sends a quote enquiry.
 // The uploaded files travel with the cart item (their bytes are posted to
 // /api/checkout when the cart is paid).
-// Kiss cut: the total is the picked sheet's fee + $0.20 per sticker, flat
-// for every vinyl — and there is no fit restriction on the count.
+// Kiss cut: the total is the picked sheet's flat fee, whatever the sticker
+// count — no per-sticker charge — and there is no fit restriction on the
+// count.
 // Sticker packs live in their own builder (./sticker-pack-builder.tsx):
 // a box the customer fills with die-cut sets and kiss-cut sheets.
 import Link from "next/link";
@@ -26,7 +27,6 @@ import {
   type CustomKind,
 } from "@/lib/cart";
 import {
-  KISS_CUT_PER_STICKER_CENTS,
   SHEET_SIZES,
   isSheetSize,
   sheetFeeCentsFor,
@@ -125,11 +125,12 @@ export default function CustomOrderForm({
   const stockBlocked = stockFlags.soldOut || !stockFlags.available;
 
   const sizes = useMemo(() => sizeOptions(10), []);
-  // Kiss cut is a flat $0.20 per sticker whatever the vinyl or size; die
-  // cut and sticker packs keep the finish + size per-sticker price.
+  // Kiss cut is a flat rate: one sheet fee, whatever the sticker count;
+  // die cut and sticker packs keep the finish + size per-sticker price.
+  // The kiss-cut unit is the sheet fee (one line is one sheet).
   const unit =
     type === "kiss-cut"
-      ? KISS_CUT_PER_STICKER_CENTS
+      ? sheetFeeCentsFor(sheetSize)
       : isFinish(finish)
       ? stickerUnitCents(finish, size)
       : null;
@@ -139,9 +140,9 @@ export default function CustomOrderForm({
 
   const totalCents = useMemo(() => {
     if (unit === null) return null;
-    if (type === "kiss-cut") return Math.round(count * unit) + sheetFee;
+    if (type === "kiss-cut") return unit;
     return Math.round(count * unit);
-  }, [unit, count, type, sheetFee]);
+  }, [unit, count, type]);
 
   async function handleAdd() {
     setError(null);
@@ -387,14 +388,14 @@ export default function CustomOrderForm({
             <span className="text-lg font-semibold text-white">
               {formatUnitCents(unit)}
             </span>{" "}
-            per sticker
+            {type === "kiss-cut" ? "per sheet — flat rate" : "per sticker"}
           </p>
           <p className="mt-2 text-2xl font-bold text-[#FFD60A]">
             Total {formatCents(totalCents)}
           </p>
           <p className="mt-1 text-xs text-slate-500">
             {type === "kiss-cut"
-              ? `Includes the ${formatCents(sheetFee)} ${sheetSize} sheet fee. SGD $0.20 per sticker, same for every vinyl.`
+              ? `Flat rate — ${formatCents(sheetFee)} per ${sheetSize} sheet, any number of stickers. Same price for every vinyl.`
               : type === "die-cut"
               ? "Per-sticker price x sticker count."
               : "Includes SGD $1.50 per pack for the printed backing."}
