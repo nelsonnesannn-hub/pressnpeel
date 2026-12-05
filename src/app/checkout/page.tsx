@@ -602,7 +602,7 @@ function CheckoutInner() {
             <div className="flex justify-between gap-4 border-t border-slate-800 pt-3 text-base">
               <dt className="font-semibold text-white">Total</dt>
               <dd className="font-bold" style={{ color: "#FFD60A" }}>
-                {formatCents(total)} SGD
+                {formatCents(total)}
               </dd>
             </div>
           </dl>

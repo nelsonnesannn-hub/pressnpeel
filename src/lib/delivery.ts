@@ -114,7 +114,7 @@ export function deliveryFor(
 
 /** Short plain-language note, shown near the order forms and summaries. */
 export const DELIVERY_NOTE =
-  "Delivery is on weekends only. Lead time is 2 weeks, but usually delivered by the first weekend.";
+  "Delivery is on weekends only. Lead time is 1 week — up to 2 weeks if there are delays.";
 
 /** Longer copy for the checkout page's delivery section. */
 export const DELIVERY_TERMS_SHORT = [
