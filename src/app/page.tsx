@@ -632,7 +632,6 @@ export default function HomePage() {
             <Link
               href="/order"
               className="comic-btn inline-flex w-full items-center justify-center gap-2 bg-slate-950 px-8 py-3.5 text-base font-semibold text-white sm:w-auto"
-              style={{ backgroundColor: BRONZE }}
             >
               Upload Your Design
             </Link>

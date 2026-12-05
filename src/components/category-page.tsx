@@ -118,7 +118,7 @@ export default function CategoryPage({ category }: { category: Category }) {
         <h1 className="font-display text-5xl uppercase tracking-wide text-white sm:text-6xl">
           {category.title}
         </h1>
-        <p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-slate-400">
+        <p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-slate-300">
           {category.description}
         </p>
       </div>
@@ -137,7 +137,7 @@ export default function CategoryPage({ category }: { category: Category }) {
               What&apos;s Available
             </h2>
             {category.samplesIntro ? (
-              <p className="mt-2 max-w-2xl text-sm text-slate-400">
+              <p className="mt-2 max-w-2xl text-sm text-slate-300">
                 {category.samplesIntro}
               </p>
             ) : null}
@@ -173,13 +173,13 @@ export default function CategoryPage({ category }: { category: Category }) {
         ) : category.samples.length > 0 ? (
           <SampleGrid samples={category.samples} buySlug={category.buySlug} />
         ) : (
-          <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-900/30 px-6 py-16 text-center text-slate-400">
+          <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-900/30 px-6 py-16 text-center text-slate-300">
             Samples coming soon — upload your design and we&apos;ll print it.
           </div>
         )}
 
         {category.samplesNote ? (
-          <p className="mt-6 text-center text-sm text-slate-500">
+          <p className="mt-6 text-center text-sm text-slate-400">
             {category.samplesNote}
           </p>
         ) : null}
@@ -195,7 +195,7 @@ export default function CategoryPage({ category }: { category: Category }) {
             <h2 className="font-display text-3xl uppercase tracking-wide text-white sm:text-4xl">
               Colour Options
             </h2>
-            <p className="mt-3 text-slate-400">
+            <p className="mt-3 text-slate-300">
               Available for both vinyl decals and HTV.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -223,7 +223,7 @@ export default function CategoryPage({ category }: { category: Category }) {
           <h2 className="font-display text-3xl uppercase tracking-wide text-white sm:text-4xl">
             {category.orderTitle}
           </h2>
-          <p className="mx-auto mt-3 max-w-2xl text-slate-400">
+          <p className="mx-auto mt-3 max-w-2xl text-slate-300">
             {category.orderSubtitle}
           </p>
           {!comingSoon ? (
@@ -268,7 +268,7 @@ export default function CategoryPage({ category }: { category: Category }) {
                     {section.title}
                   </h3>
                   {section.blurb ? (
-                    <p className="mx-auto mt-2 max-w-2xl text-slate-400">
+                    <p className="mx-auto mt-2 max-w-2xl text-slate-300">
                       {section.blurb}
                     </p>
                   ) : null}

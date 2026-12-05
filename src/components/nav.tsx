@@ -102,7 +102,7 @@ export function Header() {
                     <span className="block text-sm font-medium text-white">
                       {category.name}
                     </span>
-                    <span className="mt-0.5 block text-xs leading-relaxed text-slate-400">
+                    <span className="mt-0.5 block text-xs leading-relaxed text-slate-300">
                       {category.tagline}
                     </span>
                   </Link>
@@ -146,7 +146,7 @@ export function Header() {
             </summary>
             <div className="absolute right-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 shadow-2xl">
               <ul className="flex flex-col p-2 text-sm font-medium text-slate-300">
-                <li className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-widest text-slate-500">
+                <li className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-widest text-slate-400">
                   Products
                 </li>
                 {NAV_CATEGORIES.map((category) => (
@@ -210,7 +210,7 @@ export function Footer() {
             <span className="font-display text-xl uppercase tracking-wide">Press N Peel</span>
           </div>
 
-          <nav className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-slate-400" aria-label="Footer">
+          <nav className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-slate-300" aria-label="Footer">
             {FOOTER_LINKS.map((link) => (
               <Link key={link.href} href={link.href} className="transition-colors hover:text-[#FACC15]">
                 {link.label}
@@ -230,7 +230,7 @@ export function Footer() {
             </a>
             <a
               href={`mailto:${EMAIL}`}
-              className="text-sm text-slate-400 transition-colors hover:text-[#FACC15]"
+              className="text-sm text-slate-300 transition-colors hover:text-[#FACC15]"
             >
               {EMAIL}
             </a>
@@ -238,7 +238,7 @@ export function Footer() {
         </div>
 
         <div className="mt-6 border-t border-slate-800/70 pt-5 text-center">
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-400">
             {"\u00A9"} {new Date().getFullYear()} Press N Peel. All rights reserved.
           </p>
         </div>

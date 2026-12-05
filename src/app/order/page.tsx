@@ -25,7 +25,7 @@ export default function OrderPage() {
         <h1 className="font-display text-5xl uppercase tracking-wide text-white sm:text-6xl">
           Place Your Order
         </h1>
-        <p className="mx-auto mt-4 max-w-2xl text-lg text-slate-400">
+        <p className="mx-auto mt-4 max-w-2xl text-lg text-slate-300">
           Two ways to order — upload your design for custom work, or pick a
           fixed-price product below.
         </p>
@@ -36,7 +36,7 @@ export default function OrderPage() {
         <h2 className="mb-2 text-center font-display text-3xl uppercase tracking-wide text-white">
           Upload Your Design
         </h2>
-        <p className="mx-auto mb-8 max-w-2xl text-center text-slate-400">
+        <p className="mx-auto mb-8 max-w-2xl text-center text-slate-300">
           Choose a product category, then upload your artwork on that page. We
           handle the printing and cutting.
         </p>
@@ -80,16 +80,16 @@ export default function OrderPage() {
       {/* Fixed-price products — the order form. */}
       <OrderForm stripeReady={stripeReady} publishableKey={publishableKey} />
 
-      <div className="mx-auto mt-12 max-w-3xl rounded-2xl border-[3px] border-black bg-[#FFD60A]/10 p-6 shadow-[6px_6px_0_#FFD60A]">
+      <div className="comic-panel mx-auto mt-12 max-w-3xl p-6">
         <div className="flex items-center gap-3">
-          <span className="font-display text-2xl tracking-wide text-[#FFD60A]">Stripe</span>
+          <span className="font-display text-2xl tracking-wide text-slate-950">Stripe</span>
           <span className="rounded-md border-2 border-black bg-[#FFD60A] px-2 py-0.5 text-xs font-bold text-slate-950">
             Payment method
           </span>
         </div>
-        <p className="mt-2 text-sm text-slate-300">
+        <p className="mt-2 text-sm text-slate-600">
           Fixed-price products are checked out securely with{" "}
-          <strong className="text-white">Stripe</strong>. Made-to-order work is
+          <strong className="text-slate-900">Stripe</strong>. Made-to-order work is
           authorised now and captured only after Nelson approves your design.
         </p>
         <a
