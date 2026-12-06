@@ -156,7 +156,7 @@ export default function HomePage() {
       {/* =============================================================
           HERO
           ============================================================= */}
-      <section className="relative overflow-hidden bg-slate-950 py-14 sm:py-18 lg:py-20">
+      <section className="relative overflow-hidden bg-slate-950 py-10 sm:py-18 lg:py-20">
         {/* Comic halftone dots — edge-weighted so the headline stays clear */}
         <div
           className="pointer-events-none absolute inset-0 opacity-[0.14]"
@@ -233,6 +233,30 @@ export default function HomePage() {
                   Die-Cut Perfect.
                 </span>
               </h1>
+
+              {/* Mobile-only photo strip — real sticker shots in the
+                  first screen on phones, where the carousel sits below
+                  the fold. Hidden on desktop (the carousel is beside
+                  the text there). */}
+              <div className="mt-6 grid grid-cols-3 gap-3 lg:hidden">
+                {[
+                  { src: "/images/work/pnp-cards/01.jpg", alt: "Press N Peel logo vinyl stickers", tilt: "-rotate-2" },
+                  { src: "/images/work/pnp-cards/02.jpg", alt: "Press N Peel wordmark stickers", tilt: "rotate-1" },
+                  { src: "/images/work/pnp-cards/03.jpg", alt: "Press N Peel logo stickers", tilt: "-rotate-1" },
+                ].map((shot) => (
+                  <span
+                    key={shot.src}
+                    className={`block overflow-hidden rounded-lg border-2 border-black bg-white shadow-[4px_4px_0_#FFD60A] ${shot.tilt}`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={shot.src}
+                      alt={shot.alt}
+                      className="aspect-square h-full w-full object-cover"
+                    />
+                  </span>
+                ))}
+              </div>
 
               <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-slate-400 sm:text-xl lg:mx-0">
                 Premium custom stickers and labels, printable vinyl sheets,
