@@ -388,7 +388,7 @@ export default function HomePage() {
         {/* Faint burst watermark peeking from the top-right corner —
             the page's star, barely there behind the heading. */}
         <div
-          className="burst-watermark pointer-events-none absolute -right-28 -top-28 h-[540px] w-[540px]"
+          className="burst-watermark pointer-events-none absolute -right-16 -top-16 h-[540px] w-[540px]"
           aria-hidden
         />
         <div className="relative mx-auto max-w-7xl px-6">
