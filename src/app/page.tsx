@@ -157,6 +157,21 @@ export default function HomePage() {
           HERO
           ============================================================= */}
       <section className="relative overflow-hidden bg-slate-950 py-10 sm:py-18 lg:py-20">
+        {/* Photo background — Nelson's own motivational sticker pile,
+            under a dark overlay so the white headline stays readable. */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            backgroundImage: "url(/images/hero-stickers.jpg)",
+            backgroundSize: "cover",
+            backgroundPosition: "center 30%",
+          }}
+          aria-hidden
+        />
+        <div
+          className="pointer-events-none absolute inset-0 bg-[#020617]/80"
+          aria-hidden
+        />
         {/* Comic halftone dots — edge-weighted so the headline stays clear */}
         <div
           className="pointer-events-none absolute inset-0 opacity-[0.14]"
