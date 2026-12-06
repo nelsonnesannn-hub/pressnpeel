@@ -3,10 +3,9 @@
 import { useEffect, useState } from "react";
 
 const SLIDES = [
-  { src: "/images/work/pnp-cards/01.jpg", alt: "Press N Peel logo vinyl stickers" },
-  { src: "/images/work/pnp-cards/02.jpg", alt: "Press N Peel wordmark stickers" },
-  { src: "/images/work/pnp-cards/03.jpg", alt: "Press N Peel logo stickers" },
-  { src: "/images/work/pnp-cards/04.jpg", alt: "Press N Peel sticker pile" },
+  { src: "/images/work/pnp-cards/07.jpg", alt: "Press N Peel logo stickers — holographic and gold finishes" },
+  { src: "/images/work/pnp-cards/08.jpg", alt: "Press N Peel logo stickers — gold and holographic finishes" },
+  { src: "/images/work/pnp-cards/09.jpg", alt: "Press N Peel logo stickers — mixed finishes pile" },
 ];
 
 export default function HeroCarousel() {
