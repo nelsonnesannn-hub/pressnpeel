@@ -21,7 +21,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="scroll-smooth bg-slate-950 text-slate-100 antialiased">
+      <body className="site-bg scroll-smooth text-slate-100 antialiased">
         <CartProvider>
           <Header />
           <CartDrawer />

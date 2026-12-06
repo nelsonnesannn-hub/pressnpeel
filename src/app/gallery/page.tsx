@@ -38,7 +38,7 @@ export default function GalleryPage() {
       <CategoryShowcase />
 
       {/* Recent jobs — the full work gallery */}
-      <section className="border-t border-slate-800/60 bg-slate-950 py-16 sm:py-20">
+      <section className="border-t border-slate-800/60 dark-dots-bg py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-6">
           <div className="mb-12 text-center">
             <h2 className="font-display text-4xl uppercase tracking-wide text-white sm:text-5xl">
@@ -54,7 +54,7 @@ export default function GalleryPage() {
       </section>
 
       {/* Videos — print & cut in action */}
-      <section className="border-t border-slate-800/60 bg-slate-950 py-16 sm:py-20">
+      <section className="border-t border-slate-800/60 dark-dots-bg py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-6">
           <div className="mb-12 text-center">
             <span className="comic-eyebrow mb-3">
@@ -76,7 +76,7 @@ export default function GalleryPage() {
       <NfcSection />
 
       {/* CTA banner */}
-      <section className="border-t border-slate-800/60 bg-slate-950 py-16 sm:py-20">
+      <section className="border-t border-slate-800/60 dark-dots-bg py-16 sm:py-20">
         <div className="mx-auto max-w-3xl px-6 text-center">
           <h2 className="font-display text-4xl uppercase tracking-wide text-white sm:text-5xl">
             Ready to Order?

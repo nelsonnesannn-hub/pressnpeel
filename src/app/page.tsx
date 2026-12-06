@@ -314,8 +314,14 @@ export default function HomePage() {
       {/* =============================================================
           CATEGORY STRIP
           ============================================================= */}
-      <section className="border-y-[3px] border-black bg-[#FFF8E8] py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-6">
+      <section className="relative overflow-hidden border-y-[3px] border-black paper-bg py-16 sm:py-20">
+        {/* Comic edge shading — halftone dots fading down from the top
+            edge of the paper, like ink shading on a comic page. */}
+        <div
+          className="dot-fade-strip pointer-events-none absolute inset-x-0 top-0 h-36"
+          aria-hidden
+        />
+        <div className="relative mx-auto max-w-7xl px-6">
           <div className="mb-12 text-center">
             <span className="comic-eyebrow mb-3">
               Categories
@@ -378,8 +384,14 @@ export default function HomePage() {
           product line; the full display (all work photos and videos)
           lives on /gallery. Keeps the landing page short.
           ============================================================= */}
-      <section className="border-t border-slate-800/60 bg-slate-950 py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-6">
+      <section className="relative overflow-hidden border-t border-slate-800/60 dark-dots-bg py-16 sm:py-20">
+        {/* Faint burst watermark peeking from the top-right corner —
+            the page's star, barely there behind the heading. */}
+        <div
+          className="burst-watermark pointer-events-none absolute -right-28 -top-28 h-[540px] w-[540px]"
+          aria-hidden
+        />
+        <div className="relative mx-auto max-w-7xl px-6">
           <div className="mb-12 text-center">
             <span className="comic-eyebrow mb-3">
               Our Work
@@ -506,8 +518,14 @@ export default function HomePage() {
       {/* =============================================================
           HOW IT WORKS
           ============================================================= */}
-      <section id="how" className="border-y-[3px] border-black bg-[#FFF8E8] py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-6">
+      <section id="how" className="relative overflow-hidden border-y-[3px] border-black paper-bg py-16 sm:py-20">
+        {/* Comic edge shading — halftone dots fading down from the top
+            edge of the paper, like ink shading on a comic page. */}
+        <div
+          className="dot-fade-strip pointer-events-none absolute inset-x-0 top-0 h-36"
+          aria-hidden
+        />
+        <div className="relative mx-auto max-w-7xl px-6">
           <div className="mb-14 text-center">
             <span
               className="comic-eyebrow mb-3"
@@ -618,7 +636,7 @@ export default function HomePage() {
       {/* =============================================================
           CTA BANNER
           ============================================================= */}
-      <section className="border-t border-slate-800/60 bg-slate-950 py-16 sm:py-20">
+      <section className="border-t border-slate-800/60 dark-dots-bg py-16 sm:py-20">
         <div className="mx-auto max-w-3xl px-6">
           <div className="rounded-2xl border-[3px] border-black bg-[#FFD60A] px-6 py-12 text-center shadow-[8px_8px_0_#ffffff] sm:px-10">
           <h2 className="font-display text-4xl uppercase tracking-wide text-slate-950 sm:text-5xl">

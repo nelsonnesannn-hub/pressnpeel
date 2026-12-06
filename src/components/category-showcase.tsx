@@ -58,7 +58,7 @@ const ITEMS = [
 
 export default function CategoryShowcase() {
   return (
-    <section className="border-y border-slate-800/60 bg-slate-950 py-16 sm:py-20">
+    <section className="border-y border-slate-800/60 dark-dots-bg py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-6">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
