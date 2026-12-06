@@ -256,9 +256,9 @@ export default function HomePage() {
                   the text there). */}
               <div className="mt-6 grid grid-cols-3 gap-3 lg:hidden">
                 {[
-                  { src: "/images/work/pnp-cards/01.jpg", alt: "Press N Peel logo vinyl stickers", tilt: "-rotate-2" },
-                  { src: "/images/work/pnp-cards/02.jpg", alt: "Press N Peel wordmark stickers", tilt: "rotate-1" },
-                  { src: "/images/work/pnp-cards/03.jpg", alt: "Press N Peel logo stickers", tilt: "-rotate-1" },
+                  { src: "/images/work/pnp-cards/07.jpg", alt: "Press N Peel logo stickers — holographic and gold finishes", tilt: "-rotate-2" },
+                  { src: "/images/work/pnp-cards/08.jpg", alt: "Press N Peel logo stickers — gold and holographic finishes", tilt: "rotate-1" },
+                  { src: "/images/work/pnp-cards/09.jpg", alt: "Press N Peel logo stickers — mixed finishes pile", tilt: "-rotate-1" },
                 ].map((shot) => (
                   <span
                     key={shot.src}
