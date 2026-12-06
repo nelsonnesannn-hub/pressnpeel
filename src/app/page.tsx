@@ -160,16 +160,17 @@ export default function HomePage() {
         {/* Photo background — Nelson's own motivational sticker pile,
             under a dark overlay so the white headline stays readable. */}
         <div
-          className="pointer-events-none absolute inset-0 scale-110 blur-[20px]"
+          className="pointer-events-none absolute inset-0 scale-110"
           style={{
             backgroundImage: "url(/images/hero-stickers.jpg)",
             backgroundSize: "cover",
             backgroundPosition: "center 30%",
+            filter: "blur(20px) brightness(0.55) saturate(1.8)",
           }}
           aria-hidden
         />
         <div
-          className="pointer-events-none absolute inset-0 bg-[#020617]/65"
+          className="pointer-events-none absolute inset-0 bg-[#020617]/40"
           aria-hidden
         />
         {/* Comic halftone dots — edge-weighted so the headline stays clear */}
