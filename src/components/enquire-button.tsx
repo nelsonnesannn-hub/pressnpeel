@@ -12,7 +12,7 @@ export default function EnquireButton({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-2 rounded-xl px-7 py-3 text-sm font-semibold text-slate-950 shadow transition-transform hover:scale-[1.03]"
+      className="comic-btn inline-flex items-center gap-2 px-7 py-3 text-sm font-semibold text-slate-950"
       style={{ backgroundColor: "#FFD60A" }}
     >
       {label}

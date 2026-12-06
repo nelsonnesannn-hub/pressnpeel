@@ -156,7 +156,23 @@ export default function HomePage() {
       {/* =============================================================
           HERO
           ============================================================= */}
-      <section className="relative overflow-hidden bg-slate-950 py-14 sm:py-18 lg:py-20">
+      <section className="relative overflow-hidden bg-slate-950 py-10 sm:py-18 lg:py-20">
+        {/* Photo background — Nelson's own motivational sticker pile,
+            under a dark overlay so the white headline stays readable. */}
+        <div
+          className="pointer-events-none absolute inset-0 scale-110"
+          style={{
+            backgroundImage: "url(/images/hero-stickers.jpg)",
+            backgroundSize: "cover",
+            backgroundPosition: "center 30%",
+            filter: "blur(20px) brightness(0.55) saturate(1.8)",
+          }}
+          aria-hidden
+        />
+        <div
+          className="pointer-events-none absolute inset-0 bg-[#020617]/40"
+          aria-hidden
+        />
         {/* Comic halftone dots — edge-weighted so the headline stays clear */}
         <div
           className="pointer-events-none absolute inset-0 opacity-[0.14]"
@@ -216,12 +232,12 @@ export default function HomePage() {
             <div className="text-center lg:text-left">
               {/* eyebrow — yellow on dark, readable at phone size */}
               <span
-                className="mb-4 inline-block rounded-full border border-[#FFD60A]/30 bg-[#FFD60A]/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-[#FFD60A]"
+                className="comic-eyebrow mb-4"
               >
                 Custom Die-Cut · Any Shape · Printed to Order
               </span>
 
-              <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
+              <h1 className="font-display text-5xl uppercase leading-[1.05] tracking-wide text-white sm:text-6xl lg:text-7xl">
                 Your Design.{" "}
                 <span
                   className="bg-clip-text text-transparent"
@@ -234,7 +250,31 @@ export default function HomePage() {
                 </span>
               </h1>
 
-              <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-slate-400 sm:text-xl lg:mx-0">
+              {/* Mobile-only photo strip — real sticker shots in the
+                  first screen on phones, where the carousel sits below
+                  the fold. Hidden on desktop (the carousel is beside
+                  the text there). */}
+              <div className="mt-6 grid grid-cols-3 gap-3 lg:hidden">
+                {[
+                  { src: "/images/work/pnp-cards/07.jpg", alt: "Press N Peel logo stickers — holographic and gold finishes", tilt: "-rotate-2" },
+                  { src: "/images/work/pnp-cards/08.jpg", alt: "Press N Peel logo stickers — gold and holographic finishes", tilt: "rotate-1" },
+                  { src: "/images/work/pnp-cards/09.jpg", alt: "Press N Peel logo stickers — mixed finishes pile", tilt: "-rotate-1" },
+                ].map((shot) => (
+                  <span
+                    key={shot.src}
+                    className={`block overflow-hidden rounded-lg border-2 border-black bg-white shadow-[4px_4px_0_#FFD60A] ${shot.tilt}`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={shot.src}
+                      alt={shot.alt}
+                      className="aspect-square h-full w-full object-cover"
+                    />
+                  </span>
+                ))}
+              </div>
+
+              <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-slate-300 sm:text-xl lg:mx-0">
                 Premium custom stickers and labels, printable vinyl sheets,
                 and keychains — manufactured to your exact shape, material, and
                 quantity. No templates, no limits.
@@ -244,7 +284,7 @@ export default function HomePage() {
               <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
                 <Link
                   href="/order"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl px-7 py-3.5 text-base font-semibold text-slate-950 shadow-lg transition-transform hover:scale-[1.03] sm:w-auto"
+                  className="comic-btn inline-flex w-full items-center justify-center gap-2 px-7 py-3.5 text-base font-semibold text-slate-950 sm:w-auto"
                   style={{ backgroundColor: BRONZE }}
                 >
                   Start Your Order
@@ -265,13 +305,13 @@ export default function HomePage() {
                   href={WHATSAPP_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-7 py-3.5 text-base font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/20 sm:w-auto"
+                  className="comic-btn inline-flex w-full items-center justify-center gap-2 bg-emerald-500/10 px-7 py-3.5 text-base font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/20 sm:w-auto"
                 >
                   Chat on WhatsApp
                 </a>
                 <Link
                   href="/products"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 px-7 py-3.5 text-base font-medium text-slate-300 transition-colors hover:bg-slate-900/60 hover:text-white sm:w-auto"
+                  className="comic-btn inline-flex w-full items-center justify-center gap-2 bg-slate-900 px-7 py-3.5 text-base font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white sm:w-auto"
                 >
                   View All Products
                 </Link>
@@ -314,16 +354,22 @@ export default function HomePage() {
       {/* =============================================================
           CATEGORY STRIP
           ============================================================= */}
-      <section className="border-y border-slate-800/60 bg-slate-900/50 py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-6">
+      <section className="relative overflow-hidden border-y-[3px] border-black paper-bg py-16 sm:py-20">
+        {/* Comic edge shading — halftone dots fading down from the top
+            edge of the paper, like ink shading on a comic page. */}
+        <div
+          className="dot-fade-strip pointer-events-none absolute inset-x-0 top-0 h-36"
+          aria-hidden
+        />
+        <div className="relative mx-auto max-w-7xl px-6">
           <div className="mb-12 text-center">
-            <span className="mb-3 inline-block rounded-full border border-[#FFD60A]/40 bg-[#FFD60A]/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-[#FACC15]">
+            <span className="comic-eyebrow mb-3">
               Categories
             </span>
-            <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            <h2 className="font-display text-4xl uppercase tracking-wide text-slate-900 sm:text-5xl">
               Everything We Print
             </h2>
-            <p className="mx-auto mt-3 max-w-2xl text-slate-400">
+            <p className="mx-auto mt-3 max-w-2xl text-slate-600">
               Three product lines, printed and cut to order — choose a category to
               see samples and start an order.
             </p>
@@ -332,13 +378,13 @@ export default function HomePage() {
             {SECTIONS.filter((s) => !isHiddenCategory(s.id)).map((s) => (
               <div
                 key={s.id}
-                className="group relative flex flex-col rounded-2xl border border-slate-800/70 bg-slate-900/40 p-5 transition-all hover:border-[#FFD60A]/40 hover:bg-slate-900/70 hover:shadow-lg"
+                className="comic-panel comic-panel-interactive group relative flex flex-col p-5"
               >
                 {/* Card body links to the category page. The Enquire button is a
                     sibling anchor, never nested inside this Link. */}
                 <Link href={s.href} className="block">
                   {/* square thumb — no cropping */}
-                  <span className="block overflow-hidden rounded-xl ring-1 ring-slate-800">
+                  <span className="block overflow-hidden rounded-lg border-[3px] border-black">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={s.image}
@@ -349,16 +395,15 @@ export default function HomePage() {
                   </span>
 
                   <h3
-                    className="mt-4 text-lg font-semibold transition-colors"
-                    style={{ color: BRONZE_LIGHT }}
+                    className="mt-4 font-display text-2xl uppercase tracking-wide text-slate-900"
                   >
                     {s.title}
                   </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-400">
+                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
                     {s.subtitle}
                   </p>
                   {s.badge ? (
-                    <span className="mt-3 inline-flex rounded-full border border-[#FFD60A]/40 bg-[#FFD60A]/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#FFD60A]">
+                    <span className="comic-eyebrow comic-eyebrow-sm mt-3">
                       {s.badge}
                     </span>
                   ) : null}
@@ -379,13 +424,19 @@ export default function HomePage() {
           product line; the full display (all work photos and videos)
           lives on /gallery. Keeps the landing page short.
           ============================================================= */}
-      <section className="border-t border-slate-800/60 bg-slate-950 py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-6">
+      <section className="relative overflow-hidden border-t border-slate-800/60 dark-dots-bg py-16 sm:py-20">
+        {/* Faint burst watermark peeking from the top-right corner —
+            the page's star, barely there behind the heading. */}
+        <div
+          className="burst-watermark pointer-events-none absolute right-0 top-0 h-[540px] w-[540px]"
+          aria-hidden
+        />
+        <div className="relative mx-auto max-w-7xl px-6">
           <div className="mb-12 text-center">
-            <span className="mb-3 inline-block rounded-full border border-[#FFD60A]/40 bg-[#FFD60A]/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-[#FACC15]">
+            <span className="comic-eyebrow mb-3">
               Our Work
             </span>
-            <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            <h2 className="font-display text-4xl uppercase tracking-wide text-white sm:text-5xl">
               Fresh Off the Press
             </h2>
             <p className="mx-auto mt-3 max-w-2xl text-slate-400">
@@ -399,7 +450,7 @@ export default function HomePage() {
               <Link
                 key={item.src}
                 href={item.href}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-slate-800/70 bg-slate-900/40 transition-all hover:border-[#FFD60A]/40 hover:bg-slate-900/70 hover:shadow-lg"
+                className="comic-panel comic-panel-interactive group flex flex-col overflow-hidden"
               >
                 <span className="block overflow-hidden bg-white">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -411,13 +462,13 @@ export default function HomePage() {
                   />
                 </span>
                 <span className="block p-5">
-                  <span className="inline-block rounded-full border border-[#FFD60A]/40 bg-[#FFD60A]/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#FACC15]">
+                  <span className="comic-eyebrow comic-eyebrow-sm">
                     {item.category}
                   </span>
-                  <span className="mt-2 block text-base font-semibold text-white">
+                  <span className="mt-2 block font-display text-xl uppercase tracking-wide text-slate-900">
                     {item.title}
                   </span>
-                  <span className="mt-1 block text-sm leading-relaxed text-slate-400">
+                  <span className="mt-1 block text-sm leading-relaxed text-slate-600">
                     {item.caption}
                   </span>
                 </span>
@@ -428,7 +479,7 @@ export default function HomePage() {
           <div className="mt-10 text-center">
             <Link
               href="/gallery"
-              className="inline-flex items-center gap-2 rounded-xl px-7 py-3 text-sm font-semibold text-slate-950 shadow transition-transform hover:scale-[1.03]"
+              className="comic-btn inline-flex items-center gap-2 px-7 py-3 text-sm font-semibold text-slate-950"
               style={{ backgroundColor: BRONZE }}
             >
               See all our work
@@ -443,7 +494,7 @@ export default function HomePage() {
       {/* =============================================================
           COMING SOON — COASTER PACKS
           ============================================================= */}
-      <section className="border-t border-slate-800/60 bg-slate-900/40 py-16 sm:py-20">
+      <section className="border-y-[3px] border-black bg-[#FFF8E8] py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-6">
           <div className="mb-12 text-center">
             <span
@@ -507,19 +558,21 @@ export default function HomePage() {
       {/* =============================================================
           HOW IT WORKS
           ============================================================= */}
-      <section id="how" className="border-t border-slate-800/60 bg-slate-900/40 py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-6">
+      <section id="how" className="relative overflow-hidden border-y-[3px] border-black paper-bg py-16 sm:py-20">
+        {/* Comic edge shading — halftone dots fading down from the top
+            edge of the paper, like ink shading on a comic page. */}
+        <div
+          className="dot-fade-strip pointer-events-none absolute inset-x-0 top-0 h-36"
+          aria-hidden
+        />
+        <div className="relative mx-auto max-w-7xl px-6">
           <div className="mb-14 text-center">
             <span
-              className="mb-3 inline-block rounded-full px-4 py-1.5 text-xs font-semibold uppercase tracking-widest"
-              style={{
-                color: "#0f172a",
-                backgroundColor: BRONZE,
-              }}
+              className="comic-eyebrow mb-3"
             >
               Process
             </span>
-            <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            <h2 className="font-display text-4xl uppercase tracking-wide text-slate-900 sm:text-5xl">
               From Idea to Order in 3 Steps
             </h2>
           </div>
@@ -528,19 +581,15 @@ export default function HomePage() {
             {STEPS.map((step, i) => (
               <div key={step.title} className="flex gap-4">
                 <span
-                  className="pointer-events-none flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-slate-900 text-sm font-bold ring-1 ring-slate-700"
-                  style={{
-                    color: BRONZE_LIGHT,
-                    borderColor: BRONZE,
-                  }}
+                  className="burst pointer-events-none flex h-12 w-12 flex-shrink-0 items-center justify-center font-display text-2xl text-slate-950"
                   aria-hidden
                 >
                   {i + 1}
                 </span>
 
                 <div className="flex flex-col">
-                  <h3 className="text-xl font-semibold text-white">{step.title}</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-slate-300">
+                  <h3 className="font-display text-2xl uppercase tracking-wide text-slate-900">{step.title}</h3>
+                  <p className="mt-3 text-sm leading-relaxed text-slate-600">
                     {step.description}
                   </p>
                 </div>
@@ -605,7 +654,7 @@ export default function HomePage() {
             <div className="mt-10 flex flex-wrap justify-center gap-4">
               <Link
                 href="/b2b"
-                className="inline-flex items-center gap-2 rounded-xl px-7 py-3 text-sm font-semibold text-slate-950 shadow transition-transform hover:scale-[1.03]"
+                className="comic-btn inline-flex items-center gap-2 px-7 py-3 text-sm font-semibold text-slate-950"
                 style={{ backgroundColor: "#FFD60A" }}
               >
                 View Signs &amp; Labels
@@ -627,20 +676,20 @@ export default function HomePage() {
       {/* =============================================================
           CTA BANNER
           ============================================================= */}
-      <section className="border-t border-slate-800/60 bg-slate-950 py-16 sm:py-20">
-        <div className="mx-auto max-w-3xl px-6 text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+      <section className="border-t border-slate-800/60 dark-dots-bg py-16 sm:py-20">
+        <div className="mx-auto max-w-3xl px-6">
+          <div className="rounded-2xl border-[3px] border-black bg-[#FFD60A] px-6 py-12 text-center shadow-[8px_8px_0_#ffffff] sm:px-10">
+          <h2 className="font-display text-4xl uppercase tracking-wide text-slate-950 sm:text-5xl">
             Ready to Order?
           </h2>
-          <p className="mx-auto mt-3 max-w-lg text-slate-400">
+          <p className="mx-auto mt-3 max-w-lg text-slate-800">
             Tell us what you need — shape, material, quantity, and your design.
             We&apos;ll turn it around.
           </p>
           <div className="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
             <Link
               href="/order"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl px-8 py-3.5 text-base font-semibold text-slate-950 shadow-lg transition-transform hover:scale-[1.03] sm:w-auto"
-              style={{ backgroundColor: BRONZE }}
+              className="comic-btn inline-flex w-full items-center justify-center gap-2 bg-slate-950 px-8 py-3.5 text-base font-semibold text-white sm:w-auto"
             >
               Upload Your Design
             </Link>
@@ -648,17 +697,18 @@ export default function HomePage() {
               href={WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-8 py-3.5 text-base font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/20 sm:w-auto"
+              className="comic-btn inline-flex w-full items-center justify-center gap-2 bg-emerald-500 px-8 py-3.5 text-base font-semibold text-slate-950 sm:w-auto"
             >
               Chat on WhatsApp
             </a>
             <Link
               href="/products"
-              className="inline-flex w-full items-center justify-center rounded-xl border border-slate-700 px-8 py-3.5 text-base font-medium text-slate-300 transition-colors hover:bg-slate-900/60 hover:text-white sm:w-auto"
+              className="comic-btn inline-flex w-full items-center justify-center bg-white px-8 py-3.5 text-base font-semibold text-slate-950 sm:w-auto"
             >
               Browse Products
             </Link>
           </div>
+        </div>
         </div>
       </section>
     </>

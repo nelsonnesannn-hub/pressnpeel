@@ -1,1 +1,197 @@
+@import url("https://fonts.googleapis.com/css2?family=Bangers&display=swap");
 @import "tailwindcss";
+
+@theme {
+  --font-display: "Bangers", "Arial Black", "Impact", sans-serif;
+  --color-ink: #111111;
+  --color-paper: #fff8e8;
+  --color-comic-yellow: #ffd60a;
+  --color-comic-red: #e4202b;
+  --color-comic-blue: #1c5fd4;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Comic-book design tokens — preview branch (alfred/comic-book-style)*/
+/*  Research notes (see report): bold ink outlines, flat colour,      */
+/*  Ben-Day halftone dots, Bangers display type, panels on gutters,    */
+/*  starburst callouts, caption boxes, hard offset shadows.            */
+/*  Brand stays black + gold; comic yellow is the burst accent.        */
+/* ------------------------------------------------------------------ */
+
+/* A paper panel on the dark page (the dark page reads as the gutter
+   between panels). White paper, 3px ink border, hard gold shadow. */
+.comic-panel {
+  background: #ffffff;
+  border: 3px solid #111111;
+  border-radius: 14px;
+  box-shadow: 6px 6px 0 #ffd60a;
+  color: #111111;
+}
+
+/* Panels that are links/cards lift slightly on hover, comic-style. */
+.comic-panel-interactive {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.comic-panel-interactive:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0 #ffd60a;
+}
+
+/* Yellow caption box — the narration box of a comic page. Used for the
+   small eyebrow labels above section headings (replaces the old pills). */
+.comic-eyebrow {
+  display: inline-block;
+  background: #ffd60a;
+  color: #111111;
+  border: 2px solid #111111;
+  border-radius: 6px;
+  box-shadow: 3px 3px 0 #111111;
+  padding: 0.375rem 1rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Small variant for labels inside cards. */
+.comic-eyebrow-sm {
+  padding: 0.125rem 0.625rem;
+  font-size: 11px;
+}
+
+/* Comic action button — thick ink border, hard offset shadow, punches
+   down when pressed. Combine with a Tailwind bg/text colour. */
+.comic-btn {
+  border: 3px solid #111111;
+  border-radius: 12px;
+  box-shadow: 4px 4px 0 #111111;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.comic-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 #111111;
+}
+.comic-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #111111;
+}
+
+/* Starburst callout (POW shape) — clip-path star, ink drop shadow.
+   Put a short number or word inside, centred. */
+.burst {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffd60a;
+  clip-path: polygon(
+    50% 0%, 61% 12%, 75% 5%, 79% 19%, 94% 14%, 93% 30%,
+    100% 43%, 91% 54%, 98% 68%, 83% 72%, 83% 88%, 67% 85%,
+    58% 100%, 47% 88%, 31% 97%, 25% 83%, 9% 85%, 11% 68%,
+    0% 57%, 9% 42%, 2% 27%, 18% 21%, 16% 5%, 33% 12%
+  );
+  filter: drop-shadow(2px 2px 0 #111111);
+}
+
+/* Speech bubble — white, ink border, hard gold shadow, tail at the
+   bottom-left. For conversational cards only. */
+.speech-bubble {
+  position: relative;
+  background: #ffffff;
+  border: 3px solid #111111;
+  border-radius: 18px;
+  box-shadow: 6px 6px 0 #ffd60a;
+  color: #111111;
+}
+.speech-bubble::after {
+  content: "";
+  position: absolute;
+  left: 2.5rem;
+  bottom: -13px;
+  width: 22px;
+  height: 22px;
+  background: #ffffff;
+  border-right: 3px solid #111111;
+  border-bottom: 3px solid #111111;
+  transform: rotate(45deg) skew(12deg, 12deg);
+}
+
+/* Ben-Day halftone dot texture for paper surfaces. */
+.halftone-paper {
+  background-image: radial-gradient(
+    circle,
+    rgba(17, 17, 17, 0.14) 1.2px,
+    transparent 1.3px
+  );
+  background-size: 12px 12px;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Comic-page BACKGROUNDS — experiment round (backgrounds only).      */
+/*  The page reads as a comic page: dark areas are the gutters between */
+/*  panels, cream areas are the newsprint the page is printed on.      */
+/*  These utilities give both a printed-paper feel — halftone dots,    */
+/*  edge shading, one faint burst watermark. Opacities stay low so     */
+/*  text stays readable; nothing here moves layout or changes copy.    */
+/* ------------------------------------------------------------------ */
+
+/* Whole-site dark paper: the body gutter behind every page. Very faint
+   gold Ben-Day dots — visible in the gaps, never competing with text. */
+.site-bg {
+  background-color: #020617;
+  background-image: radial-gradient(
+    circle,
+    rgba(255, 214, 10, 0.05) 1.3px,
+    transparent 1.4px
+  );
+  background-size: 24px 24px;
+}
+
+/* Dark section paper: a touch more dot presence than the body, for
+   full-bleed dark sections (Our Work, CTA, gallery). */
+.dark-dots-bg {
+  background-color: #020617;
+  background-image: radial-gradient(
+    circle,
+    rgba(255, 214, 10, 0.07) 1.5px,
+    transparent 1.6px
+  );
+  background-size: 22px 22px;
+}
+
+/* Newsprint cream: the paper a comic page is printed on. Faint ink
+   dots across the whole section. Replaces flat bg-[#FFF8E8]. */
+.paper-bg {
+  background-color: #fff8e8;
+  background-image: radial-gradient(
+    circle,
+    rgba(17, 17, 17, 0.08) 1.5px,
+    transparent 1.6px
+  );
+  background-size: 14px 14px;
+}
+
+/* Dot-shading strip: halftone dots that fade out downward — comic edge
+   shading at the top of a paper section. Absolutely positioned strip. */
+.dot-fade-strip {
+  background-image: radial-gradient(
+    circle,
+    rgba(17, 17, 17, 0.1) 1.3px,
+    transparent 1.4px
+  );
+  background-size: 12px 12px;
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 0%, transparent 100%);
+}
+
+/* Oversized burst watermark: the .burst star, blown up and barely
+   there — a page watermark peeking from behind a section heading. */
+.burst-watermark {
+  background: #ffd60a;
+  opacity: 0.12;
+  clip-path: polygon(
+    50% 0%, 61% 12%, 75% 5%, 79% 19%, 94% 14%, 93% 30%,
+    100% 43%, 91% 54%, 98% 68%, 83% 72%, 83% 88%, 67% 85%,
+    58% 100%, 47% 88%, 31% 97%, 25% 83%, 9% 85%, 11% 68%,
+    0% 57%, 9% 42%, 2% 27%, 18% 21%, 16% 5%, 33% 12%
+  );
+}

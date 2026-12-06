@@ -47,7 +47,7 @@ export default async function ProductDetail({
 
       <div className="grid gap-10 md:grid-cols-2">
         <div>
-          <div className="overflow-hidden rounded-2xl border border-slate-800/70 bg-slate-900/40">
+          <div className="overflow-hidden rounded-2xl border-[3px] border-black bg-slate-900/40 shadow-[6px_6px_0_#FFD60A]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={
@@ -78,17 +78,17 @@ export default async function ProductDetail({
               controls
               preload="metadata"
               playsInline
-              className="mt-4 aspect-video w-full rounded-2xl border border-slate-800/70 bg-slate-950 object-cover"
+              className="mt-4 aspect-video w-full rounded-2xl border-[3px] border-black bg-slate-950 object-cover shadow-[6px_6px_0_#FFD60A]"
             />
           ) : null}
         </div>
 
         <div>
-          <span className="mb-4 inline-block rounded-full border border-slate-700/60 bg-slate-800/60 px-3 py-1 text-xs font-medium uppercase tracking-wider text-slate-400">
+          <span className="comic-eyebrow comic-eyebrow-sm mb-4">
             {product.material} · {product.cut_type}
           </span>
 
-          <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+          <h1 className="font-display text-4xl uppercase tracking-wide text-white sm:text-5xl">
             {product.name}
           </h1>
           <p className="mt-4 text-lg leading-relaxed text-slate-400">
@@ -99,8 +99,7 @@ export default async function ProductDetail({
             <>
               <div className="mt-6 flex items-baseline gap-3">
                 <span
-                  className="text-3xl font-bold"
-                  style={{ color: "#FFD60A" }}
+                  className="font-display text-4xl tracking-wide text-[#FFD60A]"
                 >
                   {formatSGD(selectedPrice)}
                 </span>
@@ -183,14 +182,14 @@ export default async function ProductDetail({
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 href={quoteHref}
-                className="inline-flex items-center gap-2 rounded-xl px-7 py-3.5 text-base font-semibold text-slate-950 shadow-lg transition-transform hover:scale-[1.03]"
+                className="comic-btn inline-flex items-center gap-2 px-7 py-3.5 text-base font-semibold text-slate-950"
                 style={{ backgroundColor: "#FFD60A" }}
               >
                 Start an Order
               </Link>
               <Link
                 href="/order#custom-orders"
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-700 px-7 py-3.5 text-base font-medium text-slate-300 transition-colors hover:bg-slate-900/60 hover:text-white"
+                className="comic-btn inline-flex items-center gap-2 bg-slate-900 px-7 py-3.5 text-base font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
               >
                 Make It Custom
               </Link>

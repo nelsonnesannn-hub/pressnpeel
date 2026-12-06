@@ -21,7 +21,7 @@ export default function HeroCarousel() {
   }, []);
 
   return (
-    <div className="relative aspect-[3/2] w-full overflow-hidden rounded-3xl border-[3px] border-[#FFD60A] bg-slate-900 shadow-2xl">
+    <div className="relative aspect-[3/2] w-full overflow-hidden rounded-2xl border-[3px] border-black bg-slate-900 shadow-[8px_8px_0_#FFD60A]">
       {SLIDES.map((slide, i) => (
         // eslint-disable-next-line @next/next/no-img-element
         <img

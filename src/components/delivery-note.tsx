@@ -4,7 +4,7 @@ import { DELIVERY_RULES } from "@/lib/delivery";
 
 export default function DeliveryNote() {
   return (
-    <p className="mb-6 rounded-lg border border-slate-700 bg-slate-950/50 px-4 py-3 text-xs leading-relaxed text-slate-400">
+    <p className="mb-6 rounded-lg border border-slate-600 bg-slate-950/50 px-4 py-3 text-sm leading-relaxed text-slate-300">
       <span className="font-semibold text-slate-200">Delivery:</span>{" "}
       SGD $2.25 per order under 300 pieces — free delivery at 300+ pieces of
       stickers and labels, or 6+ packs of printable vinyl sheets. Keychains

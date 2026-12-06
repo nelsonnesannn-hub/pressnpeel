@@ -57,7 +57,7 @@ function UploadBox({
       </span>
       <span className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-700 bg-slate-950/50 px-6 py-8 text-center transition-colors hover:border-[#FFD60A]/50">
         <svg
-          className="mb-3 h-8 w-8 text-slate-500"
+          className="mb-3 h-8 w-8 text-slate-400"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -75,7 +75,7 @@ function UploadBox({
             {files.map((f) => f.name).join(", ")}
           </span>
         ) : (
-          <span className="text-sm text-slate-400">
+          <span className="text-sm text-slate-300">
             Click to upload your design (PNG, JPG, SVG, PDF) — one file, or
             one per sticker
           </span>
@@ -289,7 +289,7 @@ export default function CustomOrderForm({
                 </option>
               ))}
             </select>
-            <span className="mt-1 block text-xs text-slate-500">
+            <span className="mt-1 block text-xs text-slate-400">
               5cm is the price floor — smaller sizes still pay the 5cm base.
             </span>
           </label>
@@ -342,13 +342,13 @@ export default function CustomOrderForm({
                 <span className="block text-sm font-semibold text-white">
                   {s.size}
                 </span>
-                <span className="mt-0.5 block text-xs text-slate-400">
+                <span className="mt-0.5 block text-xs text-slate-300">
                   {formatCents(s.feeCents)} sheet fee
                 </span>
               </button>
             ))}
           </div>
-          <p className="mt-3 text-xs leading-relaxed text-slate-500">
+          <p className="mt-3 text-xs leading-relaxed text-slate-400">
             Pick the sheet your stickers go on — the fee above is per sheet.
             In the notes below, please list the size and measurements of
             your stickers. Nelson will confirm the layout with you before
@@ -369,7 +369,7 @@ export default function CustomOrderForm({
             <span className="block text-sm font-medium text-slate-200">
               White offset
             </span>
-            <span className="mt-0.5 block text-xs text-slate-500">
+            <span className="mt-0.5 block text-xs text-slate-400">
               Add a white border around each sticker.
             </span>
           </span>
@@ -384,7 +384,7 @@ export default function CustomOrderForm({
             {finish ? ` · ${finish}` : ""}
             {type === "kiss-cut" ? ` · ${sheetSize} sheet` : ""}
           </p>
-          <p className="mt-2 text-sm text-slate-400">
+          <p className="mt-2 text-sm text-slate-300">
             <span className="text-lg font-semibold text-white">
               {formatUnitCents(unit)}
             </span>{" "}
@@ -393,7 +393,7 @@ export default function CustomOrderForm({
           <p className="mt-2 text-2xl font-bold text-[#FFD60A]">
             Total {formatCents(totalCents)}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-400">
             {type === "kiss-cut"
               ? `Flat rate — ${formatCents(sheetFee)} per ${sheetSize} sheet, any number of stickers. Same price for every vinyl.`
               : type === "die-cut"
@@ -402,7 +402,7 @@ export default function CustomOrderForm({
           </p>
         </div>
       ) : type !== "kiss-cut" ? (
-        <div className="mb-6 rounded-xl border border-slate-700 bg-slate-950/40 p-5 text-sm text-slate-400">
+        <div className="mb-6 rounded-xl border border-slate-700 bg-slate-950/40 p-5 text-sm text-slate-300">
           Select a finish to see your per-sticker price.
         </div>
       ) : null}
@@ -416,7 +416,7 @@ export default function CustomOrderForm({
       <label className="mb-6 block">
         <span className="mb-2 block text-sm font-medium text-slate-300">
           Notes{" "}
-          <span className="text-slate-500">
+          <span className="text-slate-400">
             {type === "kiss-cut"
               ? "(please list the size and measurements of your stickers and sheet)"
               : "(size, colours, deadline)"}
@@ -455,7 +455,7 @@ export default function CustomOrderForm({
           ? "Uploading design…"
           : "Add to Cart"}
       </button>
-      <p className="mt-3 text-center text-xs text-slate-500">
+      <p className="mt-3 text-center text-xs text-slate-400">
         The design file travels with your cart and is sent to Nelson when you
         check out.
       </p>

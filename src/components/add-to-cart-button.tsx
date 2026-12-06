@@ -86,7 +86,7 @@ export default function AddToCartButton({
           type="button"
           onClick={handleAdd}
           disabled={blocked}
-          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold text-slate-950 transition-transform hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-40"
+          className="comic-btn inline-flex flex-1 items-center justify-center gap-1.5 px-4 py-2 text-sm font-semibold text-slate-950 disabled:cursor-not-allowed disabled:opacity-40"
           style={{ backgroundColor: "#FFD60A" }}
         >
           {soldOut ? "Sold out" : unavailable ? "Unavailable" : added ? "Added ✓" : "Add to Cart"}

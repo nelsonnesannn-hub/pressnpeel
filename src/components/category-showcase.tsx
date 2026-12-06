@@ -58,14 +58,14 @@ const ITEMS = [
 
 export default function CategoryShowcase() {
   return (
-    <section className="border-y border-slate-800/60 bg-slate-950 py-16 sm:py-20">
+    <section className="border-y border-slate-800/60 dark-dots-bg py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-6">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <span className="mb-3 inline-block rounded-full border border-[#FFD60A]/40 bg-[#FFD60A]/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-[#FACC15]">
+            <span className="comic-eyebrow mb-3">
               Browse
             </span>
-            <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            <h2 className="font-display text-4xl uppercase tracking-wide text-white sm:text-5xl">
               Shop by Category
             </h2>
             <p className="mt-2 max-w-2xl text-slate-400">
@@ -88,7 +88,7 @@ export default function CategoryShowcase() {
               <Link
                 key={item.src}
                 href={item.href}
-                className="group w-64 flex-shrink-0 snap-start overflow-hidden rounded-2xl border border-slate-800/70 bg-slate-900/40 transition-all hover:border-[#FFD60A]/40 hover:bg-slate-900/70 hover:shadow-lg"
+                className="comic-panel comic-panel-interactive group w-64 flex-shrink-0 snap-start overflow-hidden"
               >
                 <span className="block overflow-hidden bg-white">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -100,16 +100,16 @@ export default function CategoryShowcase() {
                   />
                 </span>
                 <span className="block p-4">
-                  <span className="inline-block rounded-full border border-[#FFD60A]/40 bg-[#FFD60A]/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#FACC15]">
+                  <span className="comic-eyebrow comic-eyebrow-sm">
                     {item.category}
                   </span>
-                  <span className="mt-2 block text-sm font-semibold text-white">
+                  <span className="mt-2 block font-display text-lg uppercase tracking-wide text-slate-900">
                     {item.caption}
                   </span>
-                  <span className="mt-1 block text-xs leading-relaxed text-slate-400">
+                  <span className="mt-1 block text-xs leading-relaxed text-slate-600">
                     {item.purpose}
                   </span>
-                  <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-slate-200">
+                  <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-slate-900">
                     Order
                     <span
                       className="transition-transform group-hover:translate-x-0.5"
