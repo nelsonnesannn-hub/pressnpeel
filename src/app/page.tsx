@@ -160,7 +160,7 @@ export default function HomePage() {
         {/* Photo background — Nelson's own motivational sticker pile,
             under a dark overlay so the white headline stays readable. */}
         <div
-          className="pointer-events-none absolute inset-0"
+          className="pointer-events-none absolute inset-0 scale-110 blur-[20px]"
           style={{
             backgroundImage: "url(/images/hero-stickers.jpg)",
             backgroundSize: "cover",
@@ -169,7 +169,7 @@ export default function HomePage() {
           aria-hidden
         />
         <div
-          className="pointer-events-none absolute inset-0 bg-[#020617]/80"
+          className="pointer-events-none absolute inset-0 bg-[#020617]/65"
           aria-hidden
         />
         {/* Comic halftone dots — edge-weighted so the headline stays clear */}
@@ -273,7 +273,7 @@ export default function HomePage() {
                 ))}
               </div>
 
-              <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-slate-400 sm:text-xl lg:mx-0">
+              <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-slate-300 sm:text-xl lg:mx-0">
                 Premium custom stickers and labels, printable vinyl sheets,
                 and keychains — manufactured to your exact shape, material, and
                 quantity. No templates, no limits.
