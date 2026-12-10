@@ -321,6 +321,9 @@ function CheckoutInner() {
                   placeholder="+65 ..."
                   className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white placeholder:text-slate-600 focus:border-[#FFD60A] focus:outline-none"
                 />
+                <p className="mt-1 text-xs text-slate-500">
+                  We&apos;ll send your order updates on WhatsApp to this number.
+                </p>
               </label>
               <label className="block">
                 <span className="mb-2 block text-sm font-medium text-slate-300">
