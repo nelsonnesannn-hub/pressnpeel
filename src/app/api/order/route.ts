@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sendTelegramMessage, sendTelegramDocument } from "@/lib/telegram";
+import { sendOrderEmails, type OrderEmailInput } from "@/lib/email";
 import { createEnquiry } from "@/lib/orders";
 import { getStockState, blockReason } from "@/lib/stock";
 import { stockKeyForEnquiry, stockLine } from "@/lib/stock-keys";
@@ -129,9 +130,10 @@ export async function POST(req: NextRequest) {
     }
   }
 
+  let enquiryId: number | null = null;
   if (kissCut) {
     try {
-      await createEnquiry({
+      enquiryId = await createEnquiry({
         source,
         fields,
         sizeCm: kissCut.sizeCm,
@@ -217,5 +219,36 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  return NextResponse.json({ ok: result.ok === true, telegram: result });
+  // Both order emails — automatic, best effort, never blocks the response.
+  // The enquiry is the order here: the customer gets "being processed" and
+  // Nelson gets the alert with a one-tap WhatsApp link to the customer.
+  const emailLines = Object.entries(fields)
+    .filter(([key, value]) => !ignored.has(key) && value !== "")
+    .map(([key, value]) => `${key}: ${value}`);
+  if (kissCut) {
+    emailLines.push(
+      `Flat rate: ${formatSGD(kissCut.sheetFeeCents / 100)} per ${kissCut.sheetSize} sheet, any number of stickers`,
+      `Order total: ${formatSGD(kissCut.totalCents / 100)} (${kissCut.stickerCount} sticker${kissCut.stickerCount === 1 ? "" : "s"}) — server computed`
+    );
+  }
+  for (const file of rawFiles) {
+    emailLines.push(`${file.label}: ${file.filename}`);
+  }
+  const emailInput: OrderEmailInput = {
+    ref: enquiryId ? `ENQ-${enquiryId}` : "",
+    customerName: fields.name ?? "",
+    customerEmail: fields.email ?? "",
+    customerPhone: fields.phone ?? null,
+    total: kissCut ? kissCut.totalCents / 100 : null,
+    lines: emailLines,
+  };
+  const emailResults = await sendOrderEmails(emailInput);
+  if (!emailResults.customer.ok && !emailResults.customer.skipped) {
+    console.error("Customer email failed for enquiry:", emailResults.customer.reason);
+  }
+  if (!emailResults.alert.ok && !emailResults.alert.skipped) {
+    console.error("Order alert email failed for enquiry:", emailResults.alert.reason);
+  }
+
+  return NextResponse.json({ ok: result.ok === true, telegram: result, email: emailResults });
 }
