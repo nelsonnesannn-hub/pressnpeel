@@ -42,6 +42,8 @@ export type OrderRecord = {
   stripe_payment_status: string | null;
   notified_submitted: number;
   notified_paid: number;
+  /** 0 = not sent, 1 = order emails sent (duplicate guard). */
+  email_sent: number;
   created_at: string;
   updated_at: string;
   // ---- admin fields (added for the /admin page) --------------------------
@@ -229,6 +231,7 @@ export async function createOrder(input: NewOrder): Promise<number> {
     stripe_payment_status: null,
     notified_submitted: 0,
     notified_paid: 0,
+    email_sent: 0,
     created_at: now,
     updated_at: now,
     payment_status: input.paymentStatus ?? null,
@@ -389,6 +392,25 @@ export async function setNotified(
   if (!order) return;
   if (field === "submitted") order.notified_submitted = 1;
   else order.notified_paid = 1;
+  order.updated_at = timestamp();
+
+  const c = client();
+  if (c) {
+    try {
+      await kvWrite(c, order);
+      return;
+    } catch (err) {
+      console.error("KV write failed, falling back to memory:", err);
+    }
+  }
+  memoryOrders.set(order.id, order);
+}
+
+/** Mark the order emails as sent (duplicate guard for webhooks). */
+export async function setEmailSent(orderId: number): Promise<void> {
+  const order = await getOrderById(orderId);
+  if (!order) return;
+  order.email_sent = 1;
   order.updated_at = timestamp();
 
   const c = client();

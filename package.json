@@ -15,6 +15,7 @@
     "next": "16.3.6",
     "react": "19.2.8",
     "react-dom": "19.2.8",
+    "resend": "^6.43.1",
     "stripe": "^23.1.0"
   },
   "devDependencies": {
