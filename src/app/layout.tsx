@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { Analytics } from "@vercel/analytics/react";
 import { Header, Footer } from "@/components/nav";
 import CartDrawer from "@/components/cart-drawer";
 import { CartProvider } from "@/components/cart-store";
@@ -28,6 +29,7 @@ export default function RootLayout({
           <main className="min-h-screen">{children}</main>
           <Footer />
         </CartProvider>
+        <Analytics />
       </body>
       <BackToTop />
     </html>
