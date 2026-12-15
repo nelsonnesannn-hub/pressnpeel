@@ -14,6 +14,11 @@ export const DISCOUNT_CODES: Record<string, DiscountCode> = {
     percentOff: 10,
     blurb: "Sasha takeover — 10% off your first order.",
   },
+  SASHA50: {
+    code: "SASHA50",
+    percentOff: 50,
+    blurb: "Founder story — 50% off your first order.",
+  },
 };
 
 export function findDiscountCode(input: string): DiscountCode | undefined {
