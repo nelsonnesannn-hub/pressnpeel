@@ -14,12 +14,7 @@ import {
   roundCents,
   type CartItem,
 } from "@/lib/cart";
-import {
-  DELIVERY_FEE_CENTS,
-  deliveryFor,
-  pieceCountFor,
-  vinylPackCountFor,
-} from "@/lib/delivery";
+import { deliveryFor } from "@/lib/delivery";
 import { itemsFromPayload, toPayloadItem } from "@/lib/cart-payload";
 import { takeUpload } from "@/lib/uploads";
 import {
@@ -810,33 +805,31 @@ async function handleCartCheckout(req: NextRequest, body: CartBody) {
       };
     });
 
-    // Delivery is order-level — its own Stripe line, so the session's
-    // amount_total matches the cart total exactly.
-    if (deliveryCents > 0) {
-      const vinylPacks = vinylPackCountFor(lines);
-      const pieces = pieceCountFor(lines);
-      const description = delivery.urgent
-        ? `Urgent next-day delivery — vinyl sheets only (+SGD $2.25). ${vinylPacks} pack${vinylPacks === 1 ? "" : "s"}.`
-        : `Weekend delivery (${vinylPacks} pack${vinylPacks === 1 ? "" : "s"}, ${pieces} piece${pieces === 1 ? "" : "s"}).`;
-      lineItems.push({
-        quantity: 1,
-        price_data: {
-          currency: "sgd",
-          unit_amount: deliveryCents,
-          product_data: {
-            name: delivery.urgent
-              ? "Delivery — urgent next day"
-              : "Delivery (weekends)",
-            description,
-          },
-        },
-      });
-    }
+    // Delivery is charged as Stripe shipping, NOT a line item: promotion
+    // codes discount every line item, so a delivery line would get the
+    // percentage off too. Coupons never apply to shipping, which keeps the
+    // discount on the products only (Nelson, 16 Dec 2026 — a future delivery
+    // rider's fee cannot be discounted).
+    const shippingOptions =
+      deliveryCents > 0
+        ? [
+            {
+              shipping_rate_data: {
+                type: "fixed_amount" as const,
+                fixed_amount: { amount: deliveryCents, currency: "sgd" },
+                display_name: delivery.urgent
+                  ? "Delivery — urgent next day"
+                  : "Delivery (weekends)",
+              },
+            },
+          ]
+        : undefined;
 
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
       customer_email: email,
       line_items: lineItems,
+      ...(shippingOptions ? { shipping_options: shippingOptions } : {}),
       ...(promotionCodeId
         ? { discounts: [{ promotion_code: promotionCodeId }] }
         : {}),
@@ -888,3 +881,4 @@ async function handleCartCheckout(req: NextRequest, body: CartBody) {
     });
   }
 }
+
