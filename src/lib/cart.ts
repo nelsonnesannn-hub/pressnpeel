@@ -138,6 +138,10 @@ export type CartItem = {
   optionId?: string;
   priceUnit?: string;
   minQty?: number;
+  /** Fixed products made with the customer's logo (NFC keychains):
+      uploaded design files (required) + the link/notes for the design. */
+  files?: { name: string; size: number; type: string }[];
+  designNotes?: string;
   /** Custom items only. */
   custom?: {
     type: CustomKind;
@@ -160,8 +164,11 @@ export type CartItem = {
 
 // ---- line keys -----------------------------------------------------------
 
-function fixedKey(slug: string, optionId: string): string {
-  return `fixed:${slug}:${optionId}`;
+function fixedKey(slug: string, optionId: string, fileName?: string): string {
+  // A design file makes the line unique — two logos never merge into one.
+  return fileName
+    ? `fixed:${slug}:${optionId}:${fileName.toLowerCase()}`
+    : `fixed:${slug}:${optionId}`;
 }
 
 function customKey(fields: {
@@ -212,7 +219,11 @@ export function packItemsKey(items: PackItem[]): string {
 export function fixedItemFromCatalog(
   slug: string,
   optionId: string,
-  quantity: number
+  quantity: number,
+  design?: {
+    files: { name: string; size: number; type: string }[];
+    notes?: string;
+  }
 ): CartItem | null {
   const product = getProduct(slug);
   if (!product || !product.buyable) return null;
@@ -222,7 +233,7 @@ export function fixedItemFromCatalog(
     Math.min(100000, Math.floor(Number(quantity)) || product.min_qty)
   );
   return {
-    id: fixedKey(product.slug, option.id),
+    id: fixedKey(product.slug, option.id, design?.files[0]?.name),
     kind: "fixed",
     name: product.name,
     detail: `${option.label} · ${product.material} · ${product.cut_type}`,
@@ -234,6 +245,8 @@ export function fixedItemFromCatalog(
     optionId: option.id,
     priceUnit: product.price_unit,
     minQty: product.min_qty,
+    files: design?.files,
+    designNotes: design?.notes?.trim() || undefined,
   };
 }
 

@@ -14,6 +14,7 @@ import {
 } from "@/lib/discount";
 import { WHATSAPP_URL } from "@/components/nav";
 import DeliveryNote from "@/components/delivery-note";
+import { stageFilesWithMeta } from "@/lib/upload-client";
 
 // Only fixed-price products are sold through the Stripe checkout. Made-to-order
 // lines are quoted through each category page's custom order form.
@@ -52,6 +53,7 @@ function OrderForm({ stripeReady }: Props) {
   const [quantity, setQuantity] = useState("10");
   const [notes, setNotes] = useState("");
   const [nfcLink, setNfcLink] = useState("");
+  const [logoFiles, setLogoFiles] = useState<File[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [discountInput, setDiscountInput] = useState("");
@@ -152,9 +154,21 @@ function OrderForm({ stripeReady }: Props) {
       );
       return;
     }
+    if (chosen.requires_design && logoFiles.length === 0) {
+      setSubmitError(
+        "Please upload your logo — we print it on the keychain."
+      );
+      return;
+    }
     setSubmitting(true);
     setSubmitError(null);
     try {
+      // Stage the logo so its bytes travel with the order.
+      let uploadToken = "";
+      if (chosen.requires_design) {
+        const staged = await stageFilesWithMeta(logoFiles);
+        uploadToken = staged[0]?.token ?? "";
+      }
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -167,6 +181,7 @@ function OrderForm({ stripeReady }: Props) {
           phone,
           notes,
           nfcLink,
+          uploadToken,
           discountCode: appliedDiscount?.code ?? "",
         }),
       });
@@ -359,6 +374,35 @@ function OrderForm({ stripeReady }: Props) {
               </p>
             </label>
           </div>
+
+          {chosen?.requires_design ? (
+            <label className="mb-6 block">
+              <span className="mb-2 block text-sm font-medium text-slate-300">
+                Your logo{" "}
+                <span className="text-slate-500">
+                  (required — we print it on the keychain)
+                </span>
+              </span>
+              <input
+                required
+                type="file"
+                accept="image/*,.pdf,.ai,.eps,.svg"
+                onChange={(e) =>
+                  setLogoFiles(Array.from(e.target.files ?? []))
+                }
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-[#FFD60A] file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-slate-950"
+              />
+              {logoFiles.length > 0 ? (
+                <span className="mt-1 block text-xs text-emerald-400">
+                  {logoFiles.map((f) => f.name).join(", ")}
+                </span>
+              ) : null}
+              <p className="mt-1 text-xs text-slate-500">
+                Payment is held, not taken — we only charge after we review
+                your logo and you approve the design.
+              </p>
+            </label>
+          ) : null}
 
           {chosen?.slug === "nfc-keychains" ? (
             <label className="mb-6 block">

@@ -78,6 +78,9 @@ export type OrderItemRecord = {
   productSlug?: string;
   optionId?: string;
   priceUnit?: string;
+  /** Fixed logo products (NFC keychains): design files + link/notes. */
+  files?: { name: string; size: number; type: string }[];
+  designNotes?: string;
   custom?: {
     type: "kiss-cut" | "die-cut" | "sticker-packs";
     finish: string;
