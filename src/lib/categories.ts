@@ -491,10 +491,6 @@ export const categories: Category[] = [
         priceLabel: `${formatSGD(product("nfc-keychains").price)} each`,
         orderHref: buyHref("nfc-keychains"),
       },
-      {
-        src: "/images/work/keychains/18.jpg",
-        caption: "NFC keychains — tap to open a link",
-      },
     ],
     orderTitle: "Order NFC Keychains",
     orderSubtitle:

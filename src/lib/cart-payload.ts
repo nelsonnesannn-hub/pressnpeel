@@ -23,6 +23,9 @@ export type CartItemPayload = {
   optionId?: string;
   priceUnit?: string;
   minQty?: number;
+  /** Fixed logo products (NFC keychains): design files + link/notes. */
+  files?: { name: string; size: number; type: string }[];
+  designNotes?: string;
   custom?: {
     type: "kiss-cut" | "die-cut" | "sticker-packs";
     finish: string;
@@ -74,6 +77,8 @@ export function toPayloadItem(item: CartItem): CartItemPayload {
     optionId: item.optionId,
     priceUnit: item.priceUnit,
     minQty: item.minQty,
+    files: item.files,
+    designNotes: item.designNotes,
     custom: item.custom
       ? {
           type: item.custom.type,
@@ -119,6 +124,9 @@ export function itemsFromPayload(raw: unknown): CartItemPayload[] {
         optionId: item.optionId,
         priceUnit: item.priceUnit,
         minQty: item.minQty,
+        files: Array.isArray(item.files) ? item.files : undefined,
+        designNotes:
+          typeof item.designNotes === "string" ? item.designNotes : undefined,
         custom: item.custom,
       });
     }

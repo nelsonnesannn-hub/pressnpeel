@@ -57,6 +57,8 @@ type SingleBody = {
   notes: string;
   nfcLink: string;
   fileName: string;
+  /** Staged logo upload token (logo products — NFC keychains). */
+  uploadToken?: string;
   discountCode: string;
 };
 
@@ -171,6 +173,8 @@ async function handleSingleCheckout(req: NextRequest, body: SingleBody) {
   const fileName = typeof body.fileName === "string" ? body.fileName.trim() : "";
   const discountCode =
     typeof body.discountCode === "string" ? body.discountCode.trim() : "";
+  const uploadToken =
+    typeof body.uploadToken === "string" ? body.uploadToken.trim() : "";
 
   const product = getProduct(productSlug);
   if (!product) {
@@ -188,6 +192,29 @@ async function handleSingleCheckout(req: NextRequest, body: SingleBody) {
       { status: 400 }
     );
   }
+  // Logo products (NFC keychains) are printed with the customer's logo —
+  // no logo upload, no order. Payment is held until Nelson reviews it.
+  let logoFile: { data: ArrayBuffer; name: string; mimeType: string } | null =
+    null;
+  if (product.requires_design) {
+    if (!uploadToken) {
+      return NextResponse.json(
+        { error: "Please upload your logo — we print it on the keychain." },
+        { status: 400 }
+      );
+    }
+    logoFile = await takeUpload(uploadToken);
+    if (!logoFile) {
+      return NextResponse.json(
+        {
+          error:
+            "Your logo upload could not be found (it may have expired) — please upload it again.",
+        },
+        { status: 400 }
+      );
+    }
+  }
+  const captureMethod = product.requires_design ? "manual" : "automatic";
 
   const quantity = Math.max(product.min_qty, requestedQuantity);
   const option = getOption(product, optionId);
@@ -253,6 +280,7 @@ async function handleSingleCheckout(req: NextRequest, body: SingleBody) {
   const combinedNotes = [
     notes,
     nfcLink ? `NFC link to program: ${nfcLink}` : "",
+    logoFile ? `Design file: ${logoFile.name}` : "",
     fileName ? `Design file: ${fileName}` : "",
   ]
     .filter(Boolean)
@@ -269,13 +297,22 @@ async function handleSingleCheckout(req: NextRequest, body: SingleBody) {
       orderType,
       total,
       notes: combinedNotes,
-      designUrl: fileName || undefined,
+      designUrl: logoFile?.name || fileName || undefined,
       productSlug: product.slug,
       productName: product.name,
       optionLabel: option.label,
       unitPrice,
       quantity,
-      captureMethod: "automatic",
+      captureMethod,
+      designFiles: logoFile
+        ? [
+            {
+              itemId: `fixed:${product.slug}:${option.id}`,
+              name: logoFile.name,
+              mimeType: logoFile.mimeType,
+            },
+          ]
+        : undefined,
     });
   } catch (err) {
     console.error("Could not persist order:", err);
@@ -283,6 +320,13 @@ async function handleSingleCheckout(req: NextRequest, body: SingleBody) {
 
   // Selling reduces the counted stock (a sold-out line stops taking orders).
   if (orderId) {
+    if (logoFile) {
+      await archiveDesign(orderId, `fixed:${product.slug}:${option.id}`, {
+        name: logoFile.name,
+        mimeType: logoFile.mimeType,
+        data: logoFile.data,
+      });
+    }
     const dec = decrementInState(stock, [{ key: stockKey, qty: quantity }]);
     if (dec.changed) await saveStockState(dec.state);
   }
@@ -301,10 +345,18 @@ async function handleSingleCheckout(req: NextRequest, body: SingleBody) {
     customerPhone: phone,
     notes: combinedNotes,
     status: stripeEnabled()
-      ? "Awaiting Stripe checkout"
+      ? captureMethod === "manual"
+        ? "Awaiting Stripe checkout — payment held (manual capture)"
+        : "Awaiting Stripe checkout"
       : "Stripe not configured — WhatsApp",
   });
-  const sent = await sendTelegramMessage(notification);
+  const sent = logoFile
+    ? await sendTelegramDocument(notification, {
+        data: logoFile.data,
+        filename: logoFile.name,
+        mimeType: logoFile.mimeType,
+      })
+    : await sendTelegramMessage(notification);
   if (sent.ok && orderId) await setNotified(orderId, "submitted");
 
   if (!stripeEnabled()) {
@@ -345,8 +397,13 @@ async function handleSingleCheckout(req: NextRequest, body: SingleBody) {
       ...(promotionCodeId
         ? { discounts: [{ promotion_code: promotionCodeId }] }
         : {}),
+      // Logo products: authorise only, capture after Nelson reviews the logo.
+      ...(captureMethod === "manual"
+        ? { payment_intent_data: { capture_method: "manual" as const } }
+        : {}),
       metadata: {
         orderId: String(orderId ?? ""),
+        captureMethod,
         productSlug: product.slug,
         productName: product.name,
         optionLabel: option.label,
@@ -416,6 +473,15 @@ function rebuildItem(raw: IncomingItem): CartItem | null {
       optionId: option.id,
       priceUnit: product.price_unit,
       minQty: product.min_qty,
+      files: Array.isArray(raw.files)
+        ? raw.files.filter(
+            (f) => f && typeof f.name === "string" && f.name.length > 0
+          )
+        : undefined,
+      designNotes:
+        typeof raw.designNotes === "string"
+          ? raw.designNotes.slice(0, 500)
+          : undefined,
     };
   }
 
@@ -480,11 +546,17 @@ async function handleCartCheckout(req: NextRequest, body: CartBody) {
         { status: 400 }
       );
     }
-    if (item.kind === "custom") {
-      // Design upload is REQUIRED for custom work. The file name travels with
-      // the line; the bytes are pulled from the upload service by token.
+    const needsDesign =
+      item.kind === "custom" ||
+      Boolean(getProduct(item.productSlug ?? "")?.requires_design);
+    if (needsDesign) {
+      // Design upload is REQUIRED for custom work and logo products (NFC
+      // keychains). The file name travels with the line; the bytes are
+      // pulled from the upload service by token.
       const label = itemLabel(item);
-      if (!item.custom?.files || item.custom.files.length === 0) {
+      const lineFiles =
+        item.kind === "custom" ? item.custom?.files : item.files;
+      if (!lineFiles || lineFiles.length === 0) {
         return uploadIssue(
           item.id,
           label,
@@ -507,7 +579,13 @@ async function handleCartCheckout(req: NextRequest, body: CartBody) {
     lineCents: recomputeLineCents(item),
   }));
   const subtotal = lines.reduce((sum, item) => sum + item.lineCents, 0);
-  const hasCustom = lines.some((item) => item.kind === "custom");
+  // Custom work and logo products (NFC keychains) are authorised only —
+  // Nelson reviews the design/logo before capturing (16 Dec 2026).
+  const hasCustom = lines.some(
+    (item) =>
+      item.kind === "custom" ||
+      Boolean(getProduct(item.productSlug ?? "")?.requires_design)
+  );
   const captureMethod = hasCustom ? "manual" : "automatic";
 
   // Stock / availability — checked here so the toggle and a zero count stop
@@ -551,7 +629,11 @@ async function handleCartCheckout(req: NextRequest, body: CartBody) {
   const archivedDesigns: { itemId: string; name: string; mimeType: string; data: ArrayBuffer }[] =
     [];
   for (const item of lines) {
-    if (item.kind !== "custom") continue;
+    if (
+      item.kind !== "custom" &&
+      !getProduct(item.productSlug ?? "")?.requires_design
+    )
+      continue;
     const tokens = tokensForItem(uploadTokens, item.id);
     if (tokens.length === 0) {
       return uploadIssue(
@@ -589,6 +671,10 @@ async function handleCartCheckout(req: NextRequest, body: CartBody) {
       .filter((item) => item.kind === "custom")
       .map((item) => `${item.name}: ${item.detail}`)
       .join("\n"),
+    lines
+      .filter((item) => item.designNotes)
+      .map((item) => `${item.name}: ${item.designNotes}`)
+      .join("\n"),
   ]
     .filter(Boolean)
     .join("\n");
@@ -619,6 +705,8 @@ async function handleCartCheckout(req: NextRequest, body: CartBody) {
         productSlug: item.productSlug,
         optionId: item.optionId,
         priceUnit: item.priceUnit,
+        files: item.files,
+        designNotes: item.designNotes,
         custom: item.custom
           ? {
               type: item.custom.type,

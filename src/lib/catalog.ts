@@ -41,6 +41,10 @@ export type ProductRow = {
   size?: string;
   /** Buyable online through the Stripe checkout flow. */
   buyable?: boolean;
+  /** Made with the customer's own logo/design (NFC keychains): a design
+      upload is required to order, and payment is held (manual capture)
+      until Nelson reviews the logo — same as custom work. */
+  requires_design?: boolean;
   /** Optional product video (e.g. the NFC unboxing clip). */
   video?: { src: string; poster: string };
 };
@@ -122,6 +126,7 @@ export const products: ProductRow[] = [
     price_unit: "each",
     size: "4cm x 4cm",
     buyable: true,
+    requires_design: true,
     video: {
       src: "/videos/VID_20261113_022800_555.mp4",
       poster: "/videos/posters/VID_20261113_022800_555.jpg",
