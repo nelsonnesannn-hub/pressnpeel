@@ -481,12 +481,12 @@ export const categories: Category[] = [
     tagline: "NFC keychains — tap to open a link",
     description:
       "Custom NFC keychains made to order in any shape. Tap any phone on the chip to open a link — no app needed; just supply the link. Tell us your design and we’ll handle the rest.",
-    cardImage: "/images/work/keychains/18.jpg",
+    cardImage: "/images/work/keychains/nfc-hero.jpg",
     samplesIntro:
       "NFC keychains from SGD $5.10 each (4–6cm, min 1). SGD $5.10 at 4cm, +SGD $0.50 per size up.",
     samples: [
       {
-        src: "/images/work/keychains/07.jpg",
+        src: "/images/work/keychains/nfc-hero.jpg",
         caption: "NFC Keychains — tap to open a link",
         priceLabel: `${formatSGD(product("nfc-keychains").price)} each`,
         orderHref: buyHref("nfc-keychains"),
