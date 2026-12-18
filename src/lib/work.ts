@@ -224,7 +224,7 @@ export const workGroups: WorkGroup[] = [
   },
   {
     id: "keychains",
-    href: "/products/keychains#order",
+    href: "/products/nfc-keychains",
     title: "NFC Keychains",
     blurb:
       "NFC keychains that tap to open a link — no app needed.",
