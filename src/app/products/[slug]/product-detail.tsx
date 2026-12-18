@@ -83,7 +83,7 @@ export default async function ProductDetail({
               controls
               preload="metadata"
               playsInline
-              className="mt-4 aspect-video w-full rounded-2xl border-[3px] border-black bg-slate-950 object-cover shadow-[6px_6px_0_#FFD60A]"
+              className="mx-auto mt-4 aspect-[9/16] w-full max-w-[420px] rounded-2xl border-[3px] border-black bg-slate-950 object-cover shadow-[6px_6px_0_#FFD60A]"
             />
           ) : null}
         </div>
