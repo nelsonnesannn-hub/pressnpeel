@@ -12,6 +12,15 @@ const nextConfig: NextConfig = {
         destination: "https://pressnpeel.sg/:path*",
         statusCode: 301,
       },
+      {
+        // NFC is the only keychain product for now (18 Dec 2026), so the
+        // keychains category goes straight to the NFC product page instead
+        // of the old category + order-form page. Temporary redirect: remove
+        // when other keychain products launch.
+        source: "/products/keychains",
+        destination: "/products/nfc-keychains",
+        permanent: false,
+      },
     ];
   },
 };

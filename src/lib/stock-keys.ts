@@ -58,14 +58,14 @@ export const STOCK_LINES: StockLine[] = [
     label: "NFC keychains (4cm x 4cm)",
     kind: "counted",
     productSlug: "nfc-keychains",
-    soldOn: "/products/keychains#order",
+    soldOn: "/products/nfc-keychains",
   },
   {
     key: "acrylic-keychains",
     label: "Acrylic keychains (5cm x 5cm)",
     kind: "counted",
     productSlug: "acrylic-keychains",
-    soldOn: "/products/keychains#order",
+    soldOn: "/products/nfc-keychains",
   },
   {
     key: "coasters:birch-ply",

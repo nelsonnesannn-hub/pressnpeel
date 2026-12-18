@@ -12,7 +12,7 @@ const QUOTE_HREF: Record<string, string> = {
   signs: "/order",
   "vinyl-decals": "/order",
   "printable-vinyl": "/products/printable-vinyl#order",
-  keychains: "/products/keychains#order",
+  keychains: "/products/nfc-keychains",
   laser: "/order",
 };
 

@@ -36,7 +36,7 @@ const ITEMS = [
     slug: "keychains",
     caption: "NFC keychains",
     purpose: "Tap to open a link — no app needed",
-    href: "/products/keychains#order",
+    href: "/products/nfc-keychains",
   },
   {
     src: "/images/work/coasters-birch/02.jpg",
