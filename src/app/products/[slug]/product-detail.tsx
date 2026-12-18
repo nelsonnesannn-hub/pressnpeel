@@ -2,6 +2,7 @@ import Link from "next/link";
 import { formatSGD } from "@/lib/pricing";
 import type { ProductRow } from "@/lib/catalog";
 import AddToCartButton from "@/components/add-to-cart-button";
+import ProductGallery from "@/components/product-gallery";
 
 // Where a made-to-order (non-buyable) product sends its quote request.
 // Buyable products use the Stripe checkout instead. Everything goes to the
@@ -47,22 +48,26 @@ export default async function ProductDetail({
 
       <div className="grid gap-10 md:grid-cols-2">
         <div>
-          <div className="overflow-hidden rounded-2xl border-[3px] border-black bg-slate-900/40 shadow-[6px_6px_0_#FFD60A]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={
-                hasFinishImages
-                  ? (selectedOption.image ?? product.image)
-                  : product.image
-              }
-              alt={
-                hasFinishImages
-                  ? `${product.name} — ${selectedOption.label}`
-                  : product.name
-              }
-              className="h-full w-full object-cover"
-            />
-          </div>
+          {product.gallery && product.gallery.length > 0 ? (
+            <ProductGallery images={product.gallery} alt={product.name} />
+          ) : (
+            <div className="overflow-hidden rounded-2xl border-[3px] border-black bg-slate-900/40 shadow-[6px_6px_0_#FFD60A]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={
+                  hasFinishImages
+                    ? (selectedOption.image ?? product.image)
+                    : product.image
+                }
+                alt={
+                  hasFinishImages
+                    ? `${product.name} — ${selectedOption.label}`
+                    : product.name
+                }
+                className="h-full w-full object-cover"
+              />
+            </div>
+          )}
           {hasFinishImages ? (
             <p className="mt-3 text-center text-sm text-slate-400">
               Showing:{" "}
@@ -78,7 +83,7 @@ export default async function ProductDetail({
               controls
               preload="metadata"
               playsInline
-              className="mt-4 aspect-video w-full rounded-2xl border-[3px] border-black bg-slate-950 object-cover shadow-[6px_6px_0_#FFD60A]"
+              className="mx-auto mt-4 aspect-[9/16] w-full max-w-[420px] rounded-2xl border-[3px] border-black bg-slate-950 object-cover shadow-[6px_6px_0_#FFD60A]"
             />
           ) : null}
         </div>

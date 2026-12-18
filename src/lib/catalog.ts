@@ -47,6 +47,9 @@ export type ProductRow = {
   requires_design?: boolean;
   /** Optional product video (e.g. the NFC unboxing clip). */
   video?: { src: string; poster: string };
+  /** Extra product photos shown as a thumbnail gallery under the main
+      image. First entry should match `image`. */
+  gallery?: string[];
 };
 
 export const products: ProductRow[] = [
@@ -121,15 +124,22 @@ export const products: ProductRow[] = [
     cut_type: "die-cut",
     min_qty: 1,
     available: true,
-    image: "/images/work/keychains/07.jpg",
+    image: "/images/work/keychains/nfc-hero.jpg",
+    gallery: [
+      "/images/work/keychains/nfc-hero.jpg",
+      "/images/work/keychains/nfc-snowflake-palm.jpg",
+      "/images/work/keychains/nfc-logo-palm.jpg",
+      "/images/work/keychains/nfc-black-hand.jpg",
+      "/images/work/keychains/nfc-snowflake-pile.jpg",
+    ],
     price: 5.1,
     price_unit: "each",
     size: "4cm x 4cm",
     buyable: true,
     requires_design: true,
     video: {
-      src: "/videos/VID_20261113_022800_555.mp4",
-      poster: "/videos/posters/VID_20261113_022800_555.jpg",
+      src: "/videos/nfc-keychain-tilt.mp4",
+      poster: "/videos/posters/nfc-keychain-tilt.jpg",
     },
     options: [{ id: "4x4", label: "4cm x 4cm", price: 5.1 }],
   },
