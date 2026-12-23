@@ -21,6 +21,23 @@ const nextConfig: NextConfig = {
         destination: "/products/nfc-keychains",
         permanent: false,
       },
+      {
+        // Hand-typed guesses (23 Dec 2026 final test): no page links to
+        // these, but send people somewhere useful instead of a 404.
+        source: "/faq",
+        destination: "/contact",
+        permanent: false,
+      },
+      {
+        source: "/work",
+        destination: "/gallery",
+        permanent: false,
+      },
+      {
+        source: "/cart",
+        destination: "/order",
+        permanent: false,
+      },
     ];
   },
 };

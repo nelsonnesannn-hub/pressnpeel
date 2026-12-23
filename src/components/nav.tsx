@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { visibleCategories } from "@/lib/categories";
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/site";
 import CartIcon from "./cart-icon";
 import CartDrawer from "./cart-drawer";
 
@@ -234,6 +235,32 @@ export function Footer() {
             >
               {EMAIL}
             </a>
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Press N Peel on Instagram"
+              className="inline-flex items-center gap-1.5 text-sm text-slate-300 transition-colors hover:text-[#FACC15]"
+            >
+              <svg
+                className="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden
+              >
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+              </svg>
+              {INSTAGRAM_HANDLE}
+            </a>
+            <p className="text-sm text-slate-400">
+              Contact hours: 9 AM – 9 PM
+            </p>
           </div>
         </div>
 
