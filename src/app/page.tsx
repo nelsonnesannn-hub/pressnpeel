@@ -281,10 +281,10 @@ export default function HomePage() {
               </p>
 
               {/* CTA row */}
-              <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
+              <div className="mt-8 flex flex-col flex-wrap items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
                 <Link
                   href="/order"
-                  className="comic-btn inline-flex w-full items-center justify-center gap-2 px-7 py-3.5 text-base font-semibold text-slate-950 sm:w-auto"
+                  className="comic-btn inline-flex w-full whitespace-nowrap items-center justify-center gap-2 px-7 py-3.5 text-base font-semibold text-slate-950 sm:w-auto"
                   style={{ backgroundColor: BRONZE }}
                 >
                   Start Your Order
@@ -305,13 +305,13 @@ export default function HomePage() {
                   href={WHATSAPP_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="comic-btn inline-flex w-full items-center justify-center gap-2 bg-emerald-500/10 px-7 py-3.5 text-base font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/20 sm:w-auto"
+                  className="comic-btn inline-flex w-full whitespace-nowrap items-center justify-center gap-2 bg-emerald-500/10 px-7 py-3.5 text-base font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/20 sm:w-auto"
                 >
                   Chat on WhatsApp
                 </a>
                 <Link
                   href="/products"
-                  className="comic-btn inline-flex w-full items-center justify-center gap-2 bg-slate-900 px-7 py-3.5 text-base font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white sm:w-auto"
+                  className="comic-btn inline-flex w-full whitespace-nowrap items-center justify-center gap-2 bg-slate-900 px-7 py-3.5 text-base font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white sm:w-auto"
                 >
                   View All Products
                 </Link>

@@ -262,7 +262,12 @@ export default function CustomOrderForm({
           </span>
           <select
             value={finish}
-            onChange={(e) => setFinish(e.target.value)}
+            onChange={(e) => {
+              setFinish(e.target.value);
+              // Clear a lingering validation error once the customer fixes
+              // the selection it complained about.
+              if (e.target.value) setError(null);
+            }}
             className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-[#FFD60A] focus:outline-none"
           >
             <option value="">— Select vinyl —</option>
@@ -407,7 +412,13 @@ export default function CustomOrderForm({
         </div>
       ) : null}
 
-      <UploadBox files={files} onChange={setFiles} />
+      <UploadBox
+        files={files}
+        onChange={(next) => {
+          setFiles(next);
+          if (next.length > 0) setError(null);
+        }}
+      />
       <p className="mb-6 rounded-lg border border-[#FFD60A]/30 bg-[#FFD60A]/10 px-4 py-2.5 text-xs font-medium text-[#FFD60A]">
         A design image is required — orders without an accurate design image
         will be cancelled. Shape is subject to Nelson&apos;s approval.

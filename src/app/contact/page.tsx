@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { EMAIL, WHATSAPP_URL } from "@/components/nav";
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/site";
 
 export const metadata = {
   title: "Contact | Press N Peel",
@@ -25,6 +26,14 @@ const CHANNELS = [
     cta: "Send an Email",
   },
   {
+    title: "Instagram",
+    detail: INSTAGRAM_HANDLE,
+    hint: "See our latest work, new designs, and behind-the-scenes. DM us anytime.",
+    href: INSTAGRAM_URL,
+    external: true,
+    cta: "Follow on Instagram",
+  },
+  {
     title: "Order Form",
     detail: "Online form",
     hint: "Tell us the product, size, finish, and quantity — we'll confirm your order.",
@@ -47,7 +56,7 @@ export default function ContactPage() {
         </p>
       </div>
 
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {CHANNELS.map((c) => {
           const inner = (
             <>
@@ -106,7 +115,7 @@ export default function ContactPage() {
           {[
             {
               q: "Do you have a shop I can visit?",
-              a: "We work to order from Singapore — no walk-in store. Everything is printed and cut once you confirm your order, then shipped or collected locally.",
+              a: "We work to order from Singapore — no walk-in store. Everything is printed and cut once you confirm your order, then shipped to you island-wide.",
             },
             {
               q: "How long does an order take?",
