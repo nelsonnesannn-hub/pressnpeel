@@ -39,6 +39,7 @@ import {
 import { stageFilesWithMeta } from "@/lib/upload-client";
 import { stockKeyForCustom } from "@/lib/stock-keys";
 import { useCart } from "./cart-store";
+import { KissCutSpillHint } from "./kiss-cut-spill-hint";
 import StickerPackBuilder from "./sticker-pack-builder";
 import { flagsFor, useStock } from "./use-stock";
 
@@ -422,6 +423,16 @@ export default function CustomOrderForm({
               {sheets} sheet{sheets === 1 ? "" : "s"}
             </p>
           )}
+          {!tooBig ? (
+            <KissCutSpillHint
+              count={count}
+              perSheet={perSheet}
+              sheets={sheets}
+              sheetSize={sheetSize}
+              sheetFeeCents={sheetFee}
+              onUse={(n) => setStickerCount(String(n))}
+            />
+          ) : null}
         </div>
       ) : null}
 

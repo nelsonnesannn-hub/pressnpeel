@@ -42,6 +42,7 @@ import {
 import { stageFilesWithMeta } from "@/lib/upload-client";
 import { stockKeyForCustom } from "@/lib/stock-keys";
 import { useCart } from "./cart-store";
+import { KissCutSpillHint } from "./kiss-cut-spill-hint";
 import { flagsFor, useStock } from "./use-stock";
 
 const FINISH_LABELS = Object.keys(FINISH_BASE_CENTS);
@@ -531,6 +532,16 @@ export default function StickerPackBuilder({
                 {draftSheets === 1 ? "" : "s"}
               </p>
             )}
+            {!tooBig ? (
+              <KissCutSpillHint
+                count={countNum}
+                perSheet={perSheet}
+                sheets={draftSheets}
+                sheetSize={sheetSize}
+                sheetFeeCents={sheetFeeCentsFor(sheetSize)}
+                onUse={(n) => setCount(String(n))}
+              />
+            ) : null}
           </div>
         ) : null}
 

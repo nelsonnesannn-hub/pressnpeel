@@ -16,6 +16,7 @@ import {
   type SheetSize,
 } from "@/lib/pricing";
 import { WHATSAPP_URL } from "./nav";
+import { KissCutSpillHint } from "./kiss-cut-spill-hint";
 
 // 4cm in 0.5cm steps, capped at `max` cm (10cm by default; keychains use 6cm).
 function sizeOptions(max: number): string[] {
@@ -516,6 +517,16 @@ export default function CategoryOrderForm({
               {sheets === 1 ? "" : "s"}
             </p>
           )}
+          {!tooBig ? (
+            <KissCutSpillHint
+              count={stickerCount}
+              perSheet={perSheet}
+              sheets={sheets}
+              sheetSize={sheetSize}
+              sheetFeeCents={sheetFee}
+              onUse={(n) => setQuantity(String(n))}
+            />
+          ) : null}
         </div>
       ) : null}
 
