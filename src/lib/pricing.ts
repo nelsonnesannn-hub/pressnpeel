@@ -28,17 +28,18 @@ export function formatSGD(amount: number): string {
 // Kiss-cut stickers are ordered BY SHEET: a flat fee per sheet (A6 $2.55 /
 // A5 $3.45 / A4 $4.55 / A3 $6.50 — Nelson, 5 Dec 2026). Since 30 Dec 2026
 // the customer also gives the sticker size (width x height, cm) and the
-// quantity, and the site works out how many stickers fit on one sheet from
-// the Cricut Print Then Cut cut area (the printable/cuttable area inside
-// the sensor marks — smaller than the sheet). Sheets needed =
+// quantity, and the site works out how many stickers fit on one sheet.
+// Fit area (Nelson, 30 Dec 2026 evening): A3/A4 use the Cricut Print Then
+// Cut cut area (inside the sensor marks — smaller than the sheet); A5/A6
+// use the FULL sheet size. Sheets needed =
 // ceil(quantity / stickers-per-sheet); charge = sheets x sheet fee. A
-// sticker too big for the cut area in both orientations cannot be ordered
+// sticker too big for the fit area in both orientations cannot be ordered
 // on that sheet size.
 
-/** Kiss-cut sheet sizes, in mm, with the fee charged for that sheet and the
-    Cricut Print Then Cut cut area in cm. A4/A3 cut areas are Cricut's
-    official figures; A6/A5 lose the same border (2.7cm width, ~2.72cm
-    height) as A4. */
+/** Kiss-cut sheet sizes, in mm, with the fee charged for that sheet and
+    the fit area in cm stickers are laid out in. A4/A3 fit areas are
+    Cricut's official Print Then Cut cut areas; A6/A5 use the full sheet
+    size (Nelson, 30 Dec 2026 evening). */
 export type SheetSize = "A6" | "A5" | "A4" | "A3";
 export const SHEET_SIZES: {
   size: SheetSize;
@@ -48,8 +49,8 @@ export const SHEET_SIZES: {
   cutWidthCm: number;
   cutHeightCm: number;
 }[] = [
-  { size: "A6", widthMm: 105, heightMm: 148, feeCents: 255, cutWidthCm: 7.8, cutHeightCm: 12.08 },
-  { size: "A5", widthMm: 148, heightMm: 210, feeCents: 345, cutWidthCm: 12.1, cutHeightCm: 18.28 },
+  { size: "A6", widthMm: 105, heightMm: 148, feeCents: 255, cutWidthCm: 10.5, cutHeightCm: 14.8 },
+  { size: "A5", widthMm: 148, heightMm: 210, feeCents: 345, cutWidthCm: 14.8, cutHeightCm: 21 },
   { size: "A4", widthMm: 210, heightMm: 297, feeCents: 455, cutWidthCm: 18.3, cutHeightCm: 26.98 },
   { size: "A3", widthMm: 297, heightMm: 420, feeCents: 650, cutWidthCm: 27, cutHeightCm: 39.2 },
 ];
@@ -78,7 +79,7 @@ export function kissCutSizeCm(size: string): number {
  * How many stickers of widthCm x heightCm fit on one sheet of the given
  * size, laid out in a grid with KISS_CUT_GAP_CM between stickers. Tries
  * the sticker rotated 90 degrees too and takes the better fit. 0 when the
- * sticker is bigger than the cut area in both orientations (or the size
+ * sticker is bigger than the fit area in both orientations (or the size
  * is not a positive number).
  */
 export function stickersPerSheet(
