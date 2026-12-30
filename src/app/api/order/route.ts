@@ -10,6 +10,8 @@ import {
   kissCutSizeCm,
   kissCutTotalCents,
   sheetFeeCentsFor,
+  sheetsNeeded,
+  stickersPerSheet,
 } from "@/lib/pricing";
 
 export const runtime = "nodejs";
@@ -84,13 +86,17 @@ export async function POST(req: NextRequest) {
   // Kiss-cut sticker pricing. The browser sends its own computed price, but
   // the server is the source of truth: recompute the total from the posted
   // sticker count and sheet size, store that enquiry, and put the server's
-  // numbers in Nelson's notification. Total = the sheet's flat fee,
-  // whatever the sticker count, with no fit restriction.
+  // numbers in Nelson's notification. Total = sheets needed (from the
+  // sticker size + count against the Cricut cut area) x the sheet fee.
   let kissCut: {
     sizeCm: number;
     finish: string;
     stickerCount: number;
     sheetSize: string;
+    stickerWidthCm: number;
+    stickerHeightCm: number;
+    perSheet: number;
+    sheets: number;
     sheetFeeCents: number;
     totalCents: number;
   } | null = null;
@@ -102,13 +108,30 @@ export async function POST(req: NextRequest) {
       Math.floor(Number(fields.stickerCount ?? fields.quantity ?? 1)) || 1
     );
     const sheetSize = fields.sheetSize ?? "";
-    const totalCents = kissCutTotalCents(stickerCount, sheetSize);
-    if (totalCents != null) {
+    const stickerWidthCm = Number.parseFloat(fields.stickerWidthCm ?? "");
+    const stickerHeightCm = Number.parseFloat(fields.stickerHeightCm ?? "");
+    const totalCents = kissCutTotalCents(
+      stickerCount,
+      sheetSize,
+      stickerWidthCm,
+      stickerHeightCm
+    );
+    const sheets = sheetsNeeded(
+      stickerCount,
+      sheetSize,
+      stickerWidthCm,
+      stickerHeightCm
+    );
+    if (totalCents != null && sheets != null) {
       kissCut = {
         sizeCm,
         finish,
         stickerCount,
         sheetSize,
+        stickerWidthCm,
+        stickerHeightCm,
+        perSheet: stickersPerSheet(sheetSize, stickerWidthCm, stickerHeightCm),
+        sheets,
         sheetFeeCents: isSheetSize(sheetSize) ? sheetFeeCentsFor(sheetSize) : 0,
         totalCents,
       };
@@ -190,7 +213,7 @@ export async function POST(req: NextRequest) {
 
   if (kissCut) {
     lines.push(
-      `<b>Flat rate</b>: ${formatSGD(kissCut.sheetFeeCents / 100)} per ${kissCut.sheetSize} sheet, any number of stickers`,
+      `<b>Kiss cut</b>: ${kissCut.stickerWidthCm}×${kissCut.stickerHeightCm}cm stickers, ${kissCut.perSheet} per ${kissCut.sheetSize} sheet — ${kissCut.sheets} sheet${kissCut.sheets === 1 ? "" : "s"} × ${formatSGD(kissCut.sheetFeeCents / 100)}`,
       `<b>Order total</b>: ${formatSGD(kissCut.totalCents / 100)} (${kissCut.stickerCount} sticker${kissCut.stickerCount === 1 ? "" : "s"}) — server computed`
     );
   }
@@ -227,7 +250,7 @@ export async function POST(req: NextRequest) {
     .map(([key, value]) => `${key}: ${value}`);
   if (kissCut) {
     emailLines.push(
-      `Flat rate: ${formatSGD(kissCut.sheetFeeCents / 100)} per ${kissCut.sheetSize} sheet, any number of stickers`,
+      `Kiss cut: ${kissCut.stickerWidthCm}×${kissCut.stickerHeightCm}cm stickers, ${kissCut.perSheet} per ${kissCut.sheetSize} sheet — ${kissCut.sheets} sheet${kissCut.sheets === 1 ? "" : "s"} × ${formatSGD(kissCut.sheetFeeCents / 100)}`,
       `Order total: ${formatSGD(kissCut.totalCents / 100)} (${kissCut.stickerCount} sticker${kissCut.stickerCount === 1 ? "" : "s"}) — server computed`
     );
   }

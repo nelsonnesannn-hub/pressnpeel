@@ -33,6 +33,10 @@ export type CartItemPayload = {
     stickerCount: number;
     /** Kiss cut only — the sheet size the customer picked (sets the fee). */
     sheetSize?: string;
+    /** Kiss cut only — sticker size in cm + sheets needed (server recomputes). */
+    stickerWidthCm?: number;
+    stickerHeightCm?: number;
+    sheets?: number;
     /** Sticker packs only — the items inside the pack. */
     packItems?: PackItem[];
     stickersPerPack?: number;
@@ -86,6 +90,9 @@ export function toPayloadItem(item: CartItem): CartItemPayload {
           sizeCm: item.custom.sizeCm,
           stickerCount: item.custom.stickerCount,
           sheetSize: item.custom.sheetSize,
+          stickerWidthCm: item.custom.stickerWidthCm,
+          stickerHeightCm: item.custom.stickerHeightCm,
+          sheets: item.custom.sheets,
           packItems: item.custom.packItems,
           stickersPerPack: item.custom.stickersPerPack,
           shape: item.custom.shape,

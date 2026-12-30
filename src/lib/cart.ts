@@ -7,8 +7,9 @@
 //   fixed — a catalog product at a fixed price (NFC keychains, acrylic
 //           keychains, printable vinyl sheets by finish).
 //   custom — made-to-order work (kiss cut, die cut, sticker packs).
-//           Kiss cut is a flat rate — one sheet fee, whatever the sticker
-//           count; die cut and sticker packs are priced from finish + size
+//           Kiss cut is priced per sheet — the sticker size + count decide
+//           how many sheets are needed (see pricing.ts); die cut and
+//           sticker packs are priced from finish + size
 //           + count. A design file is REQUIRED.
 //
 // Prices are in CENTS internally so half-cent unit prices round on the line
@@ -18,7 +19,9 @@ import {
   getProduct,
   getOption,
   isSheetSize,
+  kissCutTotalCents,
   sheetFeeCentsFor,
+  sheetsNeeded,
   type SheetSize,
 } from "./pricing";
 
@@ -115,6 +118,12 @@ export type PackItem = {
   stickerCount: number;
   /** Kiss-cut only — the sheet size (sets that sheet's fee). */
   sheetSize?: SheetSize;
+  /** Kiss-cut only — sticker size in cm; with the count it decides how
+      many sheets are needed. */
+  stickerWidthCm?: number;
+  stickerHeightCm?: number;
+  /** Kiss-cut only — sheets needed (recomputed server-side, never trusted). */
+  sheets?: number;
   shape?: string;
   notes?: string;
   files: { name: string; size: number; type: string }[];
@@ -150,6 +159,12 @@ export type CartItem = {
     stickerCount: number;
     /** Kiss cut only — the sheet size the customer picked. */
     sheetSize?: SheetSize;
+    /** Kiss cut only — sticker size in cm; with the count it decides how
+        many sheets are needed. */
+    stickerWidthCm?: number;
+    stickerHeightCm?: number;
+    /** Kiss cut only — sheets needed (recomputed, never trusted). */
+    sheets?: number;
     /** Sticker packs only — the items inside the pack. */
     packItems?: PackItem[];
     /** Sticker packs saved before packs became boxes — stickers per pack. */
@@ -177,6 +192,8 @@ function customKey(fields: {
   sizeCm: number;
   stickerCount: number;
   sheetSize?: string;
+  stickerWidthCm?: number;
+  stickerHeightCm?: number;
   stickersPerPack?: number;
   shape?: string;
   whiteOffset?: boolean;
@@ -191,6 +208,8 @@ function customKey(fields: {
     fields.sizeCm.toFixed(1),
     fields.stickerCount,
     fields.sheetSize ?? "",
+    fields.stickerWidthCm ?? "",
+    fields.stickerHeightCm ?? "",
     fields.stickersPerPack ?? "",
     (fields.shape ?? "").trim().toLowerCase(),
     fields.whiteOffset ? "white" : "",
@@ -208,6 +227,8 @@ export function packItemsKey(items: PackItem[]): string {
       item.sizeCm,
       item.stickerCount,
       item.sheetSize ?? "",
+      item.stickerWidthCm ?? "",
+      item.stickerHeightCm ?? "",
       (item.shape ?? "").trim().toLowerCase(),
     ])
   );
@@ -257,6 +278,9 @@ export type CustomItemInput = {
   stickerCount: number;
   /** Kiss cut only — the sheet size the customer picked. */
   sheetSize?: string;
+  /** Kiss cut only — sticker size in cm. */
+  stickerWidthCm?: number;
+  stickerHeightCm?: number;
   /** Sticker packs only — the items inside the pack. */
   packItems?: PackItem[];
   /** Sticker packs saved before packs became boxes — stickers per pack. */
@@ -267,12 +291,17 @@ export type CustomItemInput = {
   files: { name: string; size: number; type: string }[];
 };
 
-/** Price of one pack item, in cents — for a kiss-cut sheet that is its
-    sheet's flat fee, included in the pack total. Null for an unknown
-    finish. */
+/** Price of one pack item, in cents — for a kiss-cut item that is sheets
+    needed x the sheet fee, included in the pack total. Null for an
+    unknown finish, or a kiss-cut sticker that does not fit its sheet. */
 export function packItemCents(item: PackItem): number | null {
   if (item.kind === "kiss-cut") {
-    return sheetFeeCentsFor(item.sheetSize ?? "A6");
+    return kissCutTotalCents(
+      item.stickerCount,
+      item.sheetSize ?? "",
+      item.stickerWidthCm ?? 0,
+      item.stickerHeightCm ?? 0
+    );
   }
   const unit = stickerUnitCents(item.finish, item.sizeCm);
   if (unit === null) return null;
@@ -280,7 +309,8 @@ export function packItemCents(item: PackItem): number | null {
 }
 
 /** One pack's total in cents: its items at their own rates + the $1.50 pack
-    fee once. A kiss-cut sheet inside costs its sheet's flat fee. Null when
+    fee once. A kiss-cut item inside costs sheets needed x its sheet fee.
+    Null when
     any item cannot be priced. */
 export function packCents(items: PackItem[]): number | null {
   let sum = 0;
@@ -325,9 +355,13 @@ export function packItemSummary(item: PackItem): string {
   const shape = item.shape ? ` (${item.shape})` : "";
   const notes = item.notes ? ` — ${item.notes}` : "";
   if (item.kind === "kiss-cut") {
-    // No size shown: kiss-cut size comes from the customer's notes, not a
-    // picked size (Nelson, 5 Dec 2026).
-    return `${item.sheetSize} kiss-cut sheet · ${count}${shape}${notes}`;
+    const sheets = sheetsNeeded(
+      item.stickerCount,
+      item.sheetSize ?? "",
+      item.stickerWidthCm ?? 0,
+      item.stickerHeightCm ?? 0
+    );
+    return `${item.stickerWidthCm}×${item.stickerHeightCm}cm · ${count} · ${sheets} × ${item.sheetSize} kiss-cut sheet${sheets === 1 ? "" : "s"}${shape}${notes}`;
   }
   return `${item.finish} · ${item.sizeCm}cm · ${count} die-cut${shape}${notes}`;
 }
@@ -336,8 +370,8 @@ export function packItemSummary(item: PackItem): string {
  * Build a sticker-pack cart line: a box the customer fills with die-cut sets
  * and kiss-cut sheets. One line is one pack; quantity is the number of
  * identical packs. Total = packs x (items at their own rates + $1.50 pack
- * fee once). Each kiss-cut sheet inside costs its sheet's flat fee, included
- * in the pack total.
+ * fee once). Each kiss-cut item inside costs sheets needed x its sheet
+ * fee, included in the pack total.
  */
 function packItemFromInput(input: CustomItemInput): CartItem | null {
   const packs = Math.floor(Number(input.stickerCount));
@@ -369,11 +403,29 @@ function packItemFromInput(input: CustomItemInput): CartItem | null {
     if (!Number.isFinite(item.stickerCount) || item.stickerCount < 1) return null;
     if (
       item.kind === "kiss-cut" &&
-      (!item.sheetSize || !isSheetSize(item.sheetSize))
+      (!item.sheetSize ||
+        !isSheetSize(item.sheetSize) ||
+        sheetsNeeded(
+          item.stickerCount,
+          item.sheetSize,
+          item.stickerWidthCm ?? 0,
+          item.stickerHeightCm ?? 0
+        ) === null)
     ) {
       return null;
     }
     if (!item.files || item.files.length === 0) return null;
+  }
+  for (const item of items) {
+    if (item.kind === "kiss-cut") {
+      item.sheets =
+        sheetsNeeded(
+          item.stickerCount,
+          item.sheetSize ?? "",
+          item.stickerWidthCm ?? 0,
+          item.stickerHeightCm ?? 0
+        ) ?? undefined;
+    }
   }
   const one = packCents(items);
   if (one === null) return null;
@@ -402,7 +454,7 @@ function packItemFromInput(input: CustomItemInput): CartItem | null {
     unitCents: one,
     quantity: packs,
     // The $1.50 pack fee is inside the unit price (once per pack). Each
-    // kiss-cut sheet's flat fee is inside the unit price too.
+    // kiss-cut item's sheet fees are inside the unit price too.
     lineCents: one * packs,
     custom: {
       type: "sticker-packs",
@@ -424,10 +476,10 @@ function packItemFromInput(input: CustomItemInput): CartItem | null {
  * sheet size is missing.
  *
  * Totals:
- *   kiss cut      = the picked sheet's flat fee (A6 $2.55 / A5 $3.45 /
- *                   A4 $4.55 / A3 $6.50) — one fee per line, since one line
- *                   is one sheet, whatever the sticker count. No fit
- *                   restriction: any count is accepted.
+ *   kiss cut      = sheets needed x the picked sheet's fee (A6 $2.55 /
+ *                   A5 $3.45 / A4 $4.55 / A3 $6.50). Sheets needed comes
+ *                   from the sticker size + count against the Cricut cut
+ *                   area; a sticker too big for the sheet is blocked.
  *   die cut       = per-sticker x sticker count
  *   sticker packs = one pack's items at their own rates + the $1.50 pack
  *                   fee once, for every pack in the order
@@ -441,9 +493,8 @@ export function customItemFromInput(
   if (!isFinish(finish)) return null;
 
   const sizeCm = sizeCmOf(typeof input.size === "number" ? String(input.size) : input.size);
-  // Kiss cut is a flat rate: one sheet fee, whatever the sticker count.
-  // Die cut keeps the finish + size per-sticker price. The sheet size is
-  // resolved below; the fee comes from it.
+  // Kiss cut is priced per sheet (sheets needed x sheet fee, below).
+  // Die cut keeps the finish + size per-sticker price.
   const unit =
     input.type === "kiss-cut"
       ? null
@@ -453,33 +504,38 @@ export function customItemFromInput(
   const count = Math.floor(Number(input.stickerCount));
   if (!Number.isFinite(count) || count < 1) return null;
 
-  // Kiss cut needs a picked sheet size (it sets the flat rate). There is no
-  // fit check — any count is accepted and Nelson sorts out the layout.
+  // Kiss cut needs a picked sheet size and a sticker size that fits it.
   let sheetSize: SheetSize | undefined;
   let sheetFee = 0;
+  let sheets = 0;
   if (input.type === "kiss-cut") {
     if (!input.sheetSize || !isSheetSize(input.sheetSize)) return null;
     sheetSize = input.sheetSize;
     sheetFee = sheetFeeCentsFor(sheetSize);
+    const needed = sheetsNeeded(
+      count,
+      sheetSize,
+      input.stickerWidthCm ?? 0,
+      input.stickerHeightCm ?? 0
+    );
+    if (needed === null) return null;
+    sheets = needed;
   }
 
   let lineCents = 0;
   let name = "";
   let detail = "";
   let quantity = 1;
-  // One kiss-cut line is one sheet: its unit price is the sheet's flat fee
-  // and its quantity is the number of identical sheets.
+  // A kiss-cut line's unit price is one sheet's fee and its quantity is
+  // the number of sheets needed for the sticker count.
   let unitCents = unit ?? 0;
 
   if (input.type === "kiss-cut") {
     name = "Kiss cut stickers";
     unitCents = sheetFee;
-    lineCents = sheetFee;
-    // No size shown: kiss-cut size comes from the customer's notes, not a
-    // picked size (Nelson, 5 Dec 2026). sizeCm is still stored for the
-    // cart key and rebuilds.
-    detail = `${finish} · ${count} sticker${count === 1 ? "" : "s"} · ${sheetSize} sheet`;
-    quantity = 1;
+    lineCents = sheets * sheetFee;
+    detail = `${finish} · ${input.stickerWidthCm}×${input.stickerHeightCm}cm · ${count} sticker${count === 1 ? "" : "s"} · ${sheets} × ${sheetSize} sheet${sheets === 1 ? "" : "s"}`;
+    quantity = sheets;
   } else {
     name = "Die cut stickers";
     lineCents = roundCents(count * (unit ?? 0));
@@ -503,6 +559,8 @@ export function customItemFromInput(
       sizeCm,
       stickerCount: count,
       sheetSize,
+      stickerWidthCm: input.stickerWidthCm,
+      stickerHeightCm: input.stickerHeightCm,
       shape,
       whiteOffset: input.whiteOffset,
       fileName: input.files.map((f) => f.name).join(", ").toLowerCase(),
@@ -512,8 +570,8 @@ export function customItemFromInput(
     detail: parts.join(" · "),
     unitCents,
     quantity,
-    // Kiss cut: the line total is the sheet's flat fee (one sheet per line).
-    // Die cut: the line total is the per-sticker price x the sticker count.
+    // Kiss cut: sheets needed x the sheet fee. Die cut: the per-sticker
+    // price x the sticker count.
     lineCents,
     custom: {
       type: input.type,
@@ -521,6 +579,9 @@ export function customItemFromInput(
       sizeCm,
       stickerCount: count,
       sheetSize,
+      stickerWidthCm: input.stickerWidthCm,
+      stickerHeightCm: input.stickerHeightCm,
+      sheets: input.type === "kiss-cut" ? sheets : undefined,
       shape,
       whiteOffset: input.whiteOffset ?? false,
       notes: (input.notes ?? "").trim(),
@@ -532,7 +593,7 @@ export function customItemFromInput(
 /**
  * Stickers in one custom line, for the delivery piece threshold. A pack
  * counts every sticker inside it, per pack ordered. A kiss-cut line counts
- * its stickers per sheet x the number of sheets.
+ * its total sticker count (quantity is sheets, not stickers).
  */
 export function customPieceCount(item: CartItem): number {
   const c = item.custom;
@@ -541,7 +602,7 @@ export function customPieceCount(item: CartItem): number {
     return packStickerCount(packItemsOf(c)) * item.quantity;
   }
   if (c.type === "kiss-cut") {
-    return c.stickerCount * item.quantity;
+    return c.stickerCount;
   }
   return item.quantity;
 }
@@ -556,8 +617,20 @@ export function recomputeLineCents(item: CartItem): number {
   const c = item.custom;
   if (!c) return item.lineCents;
   if (c.type === "kiss-cut") {
-    // Flat rate: one sheet fee per sheet, whatever the sticker count.
-    return roundCents(item.quantity * sheetFeeCentsFor(c.sheetSize ?? "A6"));
+    // Sheets needed x sheet fee, recomputed from size + count. Quantity
+    // (sheets) may have been stepped in the cart, so it wins when larger
+    // sheets were asked for; never price below the sheets the count needs.
+    const needed = sheetsNeeded(
+      c.stickerCount,
+      c.sheetSize ?? "",
+      c.stickerWidthCm ?? 0,
+      c.stickerHeightCm ?? 0
+    );
+    if (needed === null) return item.lineCents;
+    return roundCents(
+      Math.max(item.quantity, needed) *
+        sheetFeeCentsFor((c.sheetSize ?? "A6") as SheetSize)
+    );
   }
   if (c.type === "sticker-packs") {
     const one = packCents(packItemsOf(c));
@@ -574,14 +647,21 @@ export function recomputeLineCents(item: CartItem): number {
  * Recompute a line total for a NEW quantity. Fixed lines and sticker packs
  * are priced per unit; die-cut lines are priced by sticker count, so their
  * quantity is the sticker count; a kiss-cut line's quantity is the number
- * of identical sheets, each at the sheet's flat fee.
+ * of sheets, each at the sheet's fee (never fewer than the count needs).
  */
 export function lineCentsForQuantity(item: CartItem, quantity: number): number {
   if (item.kind === "fixed") return item.unitCents * quantity;
   const c = item.custom;
   if (!c) return item.lineCents;
   if (c.type === "kiss-cut") {
-    return roundCents(quantity * sheetFeeCentsFor(c.sheetSize ?? "A6"));
+    const needed = sheetsNeeded(
+      c.stickerCount,
+      c.sheetSize ?? "",
+      c.stickerWidthCm ?? 0,
+      c.stickerHeightCm ?? 0
+    );
+    const sheets = Math.max(quantity, needed ?? quantity);
+    return roundCents(sheets * sheetFeeCentsFor((c.sheetSize ?? "A6") as SheetSize));
   }
   if (c.type === "sticker-packs") {
     const one = packCents(packItemsOf(c));
@@ -629,6 +709,8 @@ export function sanitizeItems(raw: unknown): CartItem[] {
           size: c.sizeCm,
           stickerCount: c.stickerCount,
           sheetSize: c.sheetSize,
+          stickerWidthCm: c.stickerWidthCm,
+          stickerHeightCm: c.stickerHeightCm,
           packItems: c.packItems,
           stickersPerPack: c.stickersPerPack,
           shape: c.shape,
@@ -652,6 +734,33 @@ export function mergeItems(base: CartItem[], extra: CartItem[]): CartItem[] {
     if (!existing) {
       map.set(item.id, { ...item });
       continue;
+    }
+    // Two identical kiss-cut lines merge by sticker count; sheets are
+    // recomputed for the combined count. The id is kept — upload tokens
+    // are keyed by it.
+    if (
+      existing.kind === "custom" &&
+      existing.custom?.type === "kiss-cut" &&
+      item.custom?.type === "kiss-cut"
+    ) {
+      const rebuilt = customItemFromInput({
+        type: "kiss-cut",
+        finish: existing.custom.finish,
+        size: existing.custom.sizeCm,
+        stickerCount:
+          existing.custom.stickerCount + item.custom.stickerCount,
+        sheetSize: existing.custom.sheetSize,
+        stickerWidthCm: existing.custom.stickerWidthCm,
+        stickerHeightCm: existing.custom.stickerHeightCm,
+        shape: existing.custom.shape,
+        whiteOffset: existing.custom.whiteOffset,
+        notes: existing.custom.notes,
+        files: existing.custom.files,
+      });
+      if (rebuilt) {
+        map.set(item.id, { ...rebuilt, id: existing.id });
+        continue;
+      }
     }
     const quantity = existing.quantity + item.quantity;
     map.set(item.id, {

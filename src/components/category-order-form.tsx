@@ -11,6 +11,8 @@ import {
   kissCutTotalCents,
   nfcKeychainUnitCents,
   sheetFeeCentsFor,
+  sheetsNeeded,
+  stickersPerSheet,
   type SheetSize,
 } from "@/lib/pricing";
 import { WHATSAPP_URL } from "./nav";
@@ -113,6 +115,8 @@ export default function CategoryOrderForm({
   const [phone, setPhone] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [sheetSize, setSheetSize] = useState<SheetSize>("A6");
+  const [stickerWidth, setStickerWidth] = useState("5");
+  const [stickerHeight, setStickerHeight] = useState("5");
   const [vinyl, setVinyl] = useState("");
   const [size, setSize] = useState("4");
   const [shape, setShape] = useState("");
@@ -127,16 +131,24 @@ export default function CategoryOrderForm({
     Boolean(config.sizeShape) &&
     (!config.sizeShapeItems || config.sizeShapeItems.includes(item));
 
-  // Kiss-cut is ordered by the sheet at a flat rate: the picked sheet
-  // size's fee, whatever the sticker count. The sticker count comes from
-  // the typed number; the uploaded files are just the designs. There is no
-  // fit restriction — any count is accepted and Nelson sorts out the layout.
+  // Kiss-cut is priced per sheet: sticker width + height and the count
+  // decide how many sheets are needed (Cricut cut area, pricing.ts);
+  // total = sheets x sheet fee. Too big for the sheet blocks submitting.
   const kissCut = Boolean(config.kissCutPricing);
   const sizeCm = kissCutSizeCm(size);
   const stickerCount = Math.max(1, Math.floor(Number(quantity)) || 1);
   const sheetFee = sheetFeeCentsFor(sheetSize);
+  const widthCm = Number.parseFloat(stickerWidth);
+  const heightCm = Number.parseFloat(stickerHeight);
+  const perSheet = kissCut
+    ? stickersPerSheet(sheetSize, widthCm, heightCm)
+    : 0;
+  const sheets = kissCut
+    ? sheetsNeeded(stickerCount, sheetSize, widthCm, heightCm)
+    : null;
+  const tooBig = kissCut && perSheet < 1;
   const totalCents = kissCut
-    ? kissCutTotalCents(stickerCount, sheetSize)
+    ? kissCutTotalCents(stickerCount, sheetSize, widthCm, heightCm)
     : null;
 
   // NFC keychains are priced by size: $5.10 at 4cm, +$0.50 per 0.5cm step
@@ -187,6 +199,12 @@ export default function CategoryOrderForm({
       setError("Please select a vinyl finish.");
       return;
     }
+    if (tooBig) {
+      setError(
+        "That sticker is too big for this sheet size — pick a bigger sheet."
+      );
+      return;
+    }
     const missing = missingDesignImages();
     if (missing.length > 0) {
       setError(
@@ -213,7 +231,6 @@ export default function CategoryOrderForm({
       fd.append(kissCut ? "finish" : "vinyl", vinyl);
     }
     if (showSizeShape) {
-      // Kiss-cut has no picked size — the size comes from the notes.
       if (!kissCut) fd.append("size", size);
       fd.append("shape", shape);
     }
@@ -221,6 +238,8 @@ export default function CategoryOrderForm({
       fd.append("kissCut", "1");
       fd.append("stickerCount", String(stickerCount));
       fd.append("sheetSize", sheetSize);
+      fd.append("stickerWidthCm", String(widthCm));
+      fd.append("stickerHeightCm", String(heightCm));
       if (totalCents != null) {
         fd.append("priceTotal", formatSGD(totalCents / 100));
       }
@@ -452,31 +471,75 @@ export default function CategoryOrderForm({
           </div>
           <p className="mt-3 text-xs leading-relaxed text-slate-400">
             Pick the sheet your stickers go on — the fee above is per sheet.
-            In the notes below, please list the size and measurements of
-            your stickers. Nelson will confirm the layout with you before
+            Tell us your sticker size below and we work out how many sheets
+            you need. Nelson will confirm the layout with you before
             printing.
           </p>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <label className="block">
+              <span className="mb-2 block text-sm font-medium text-slate-300">
+                Sticker width (cm)
+              </span>
+              <input
+                type="number"
+                min={0.1}
+                step={0.1}
+                value={stickerWidth}
+                onChange={(e) => setStickerWidth(e.target.value)}
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-[#FFD60A] focus:outline-none"
+              />
+            </label>
+            <label className="block">
+              <span className="mb-2 block text-sm font-medium text-slate-300">
+                Sticker height (cm)
+              </span>
+              <input
+                type="number"
+                min={0.1}
+                step={0.1}
+                value={stickerHeight}
+                onChange={(e) => setStickerHeight(e.target.value)}
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-[#FFD60A] focus:outline-none"
+              />
+            </label>
+          </div>
+          {tooBig ? (
+            <p className="mt-3 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+              That sticker is too big for this sheet size — pick a bigger
+              sheet.
+            </p>
+          ) : (
+            <p className="mt-3 text-sm text-slate-300">
+              {perSheet} sticker{perSheet === 1 ? "" : "s"} fit per{" "}
+              {sheetSize} sheet · {stickerCount} sticker
+              {stickerCount === 1 ? "" : "s"} = {sheets} sheet
+              {sheets === 1 ? "" : "s"}
+            </p>
+          )}
         </div>
       ) : null}
 
       {kissCut ? (
         <div className="mb-6 rounded-xl border border-[#FFD60A]/30 bg-[#FFD60A]/10 p-5">
           <p className="text-sm text-slate-300">
-            {stickerCount} sticker{stickerCount === 1 ? "" : "s"}
-            {vinyl ? ` · ${vinyl}` : ""} · {sheetSize} sheet
+            {stickerCount} sticker{stickerCount === 1 ? "" : "s"} ·{" "}
+            {widthCm}×{heightCm}cm
+            {vinyl ? ` · ${vinyl}` : ""} · {sheets} × {sheetSize} sheet
+            {sheets === 1 ? "" : "s"}
           </p>
           <p className="mt-3 text-sm text-slate-300">
             <span className="text-lg font-semibold text-white">
               {formatSGD(sheetFee / 100)}
             </span>{" "}
-            per sheet — flat rate
+            per sheet
           </p>
           <p className="mt-2 text-2xl font-bold text-[#FFD60A]">
             Total {totalCents != null ? formatSGD(totalCents / 100) : "—"}
           </p>
           <p className="mt-1 text-xs text-slate-400">
-            Flat rate — {formatSGD(sheetFee / 100)} per {sheetSize} sheet,
-            any number of stickers. Same price for every vinyl.
+            {perSheet} stickers fit per {sheetSize} sheet · {stickerCount}{" "}
+            stickers = {sheets} sheet{sheets === 1 ? "" : "s"} ×{" "}
+            {formatSGD(sheetFee / 100)}. Same price for every vinyl.
           </p>
         </div>
       ) : null}
@@ -569,7 +632,7 @@ export default function CategoryOrderForm({
           Notes{" "}
           <span className="text-slate-400">
             {kissCut
-              ? "(please list the size and measurements of your stickers and sheet)"
+              ? "(shape, layout, anything else about your stickers)"
               : "(size, colours, deadline)"}
           </span>
         </span>
@@ -579,7 +642,7 @@ export default function CategoryOrderForm({
           rows={4}
           placeholder={
             kissCut
-              ? "e.g. stickers 4cm wide x 3cm tall, 12 on one A6 sheet. Upload a reference image with measurements if you have one."
+              ? "e.g. round stickers, mixed designs on each sheet. Upload a reference image if you have one."
               : "e.g. 5cm round stickers, 2 colours, need by Friday"
           }
           className="w-full resize-none rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white placeholder:text-slate-600 focus:border-[#FFD60A] focus:outline-none"
@@ -632,7 +695,7 @@ export default function CategoryOrderForm({
 
       <button
         type="submit"
-        disabled={submitting}
+        disabled={submitting || tooBig}
         className="w-full rounded-xl py-3.5 text-base font-semibold text-slate-950 shadow-lg transition-transform hover:scale-[1.01] disabled:opacity-60"
         style={{ backgroundColor: "#FFD60A" }}
       >

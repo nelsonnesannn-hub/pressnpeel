@@ -488,8 +488,8 @@ function rebuildItem(raw: IncomingItem): CartItem | null {
   const c = raw.custom;
   if (!c) return null;
   // One pricing rule for client and server: rebuild the line with the same
-  // helper the add-to-cart forms use. That keeps the sheet size (and its
-  // flat-rate fee), the pack contents, and the kiss-cut pricing from
+  // helper the add-to-cart forms use. That keeps the sheet size, sticker
+  // size, pack contents, and the kiss-cut pricing from
   // drifting between the two — the sheet fee was display-only at checkout
   // until this was carried through, because the payload used to drop the
   // sheet size.
@@ -499,6 +499,8 @@ function rebuildItem(raw: IncomingItem): CartItem | null {
     size: c.sizeCm,
     stickerCount: c.stickerCount,
     sheetSize: c.sheetSize,
+    stickerWidthCm: c.stickerWidthCm,
+    stickerHeightCm: c.stickerHeightCm,
     packItems: c.packItems,
     stickersPerPack: c.stickersPerPack,
     shape: c.shape,
@@ -868,9 +870,9 @@ async function handleCartCheckout(req: NextRequest, body: CartBody) {
       const c = item.custom!;
       const description = [
         c.finish,
-        // Kiss-cut has no picked size — it comes from the customer's notes
-        // (Nelson, 5 Dec 2026) — so no size is shown for those lines.
-        c.type === "kiss-cut" ? "" : `${c.sizeCm}cm`,
+        c.type === "kiss-cut"
+          ? `${c.stickerWidthCm}×${c.stickerHeightCm}cm · ${c.sheets} × ${c.sheetSize} sheet${c.sheets === 1 ? "" : "s"}`
+          : `${c.sizeCm}cm`,
         c.type === "sticker-packs"
           ? `${c.stickerCount} pack${c.stickerCount === 1 ? "" : "s"} × ${c.stickersPerPack} stickers`
           : `${c.stickerCount} sticker${c.stickerCount === 1 ? "" : "s"}`,
