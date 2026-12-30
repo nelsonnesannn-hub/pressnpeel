@@ -26,27 +26,43 @@ check("vinyl confetti x2", fixedItemFromCatalog("printable-vinyl", "confetti-hol
 check("min qty clamp (custom-stickers not buyable)", fixedItemFromCatalog("custom-stickers", "matte", 5), null);
 check("unknown product", fixedItemFromCatalog("nope", "x", 1), null);
 
-// --- kiss cut: flat rate — one sheet fee, whatever the sticker count ---
+// --- kiss cut: sheets needed x sheet fee (Cricut cut area, 0.5cm gap) ---
+// A6 cut 7.8x12.08: 5x5cm -> 1x2 = 2/sheet. A3 cut 27x39.2: 5x5 -> 5x7 = 35/sheet.
+const kissFile = [{ name: "a.png", size: 1, type: "image/png" }];
 const kissA6 = customItemFromInput({
-  type: "kiss-cut", finish: "Matte vinyl white", size: "5", stickerCount: 10, sheetSize: "A6",
-  files: [{ name: "a.png", size: 1, type: "image/png" }],
+  type: "kiss-cut", finish: "Matte vinyl white", size: "5", stickerCount: 2, sheetSize: "A6",
+  stickerWidthCm: 5, stickerHeightCm: 5, files: kissFile,
 });
-check("kiss A6 x10 unit = sheet fee", kissA6?.unitCents, 255);
-check("kiss A6 x10 line = sheet fee", kissA6?.lineCents, 255);
-check("kiss A6 x100 line still = sheet fee", customItemFromInput({
-  type: "kiss-cut", finish: "Matte vinyl white", size: "5", stickerCount: 100, sheetSize: "A6",
-  files: [{ name: "a.png", size: 1, type: "image/png" }],
-})?.lineCents, 255);
-check("kiss A3 line = A3 fee", customItemFromInput({
-  type: "kiss-cut", finish: "Matte vinyl white", size: "5", stickerCount: 10, sheetSize: "A3",
-  files: [{ name: "a.png", size: 1, type: "image/png" }],
-})?.lineCents, 650);
+check("kiss A6 5x5 x2 unit = sheet fee", kissA6?.unitCents, 255);
+check("kiss A6 5x5 x2 = 1 sheet", kissA6?.quantity, 1);
+check("kiss A6 5x5 x2 line = sheet fee", kissA6?.lineCents, 255);
+check("kiss A6 5x5 x4 = 2 sheets $5.10", customItemFromInput({
+  type: "kiss-cut", finish: "Matte vinyl white", size: "5", stickerCount: 4, sheetSize: "A6",
+  stickerWidthCm: 5, stickerHeightCm: 5, files: kissFile,
+})?.lineCents, 510);
+check("kiss A3 5x5 x100 = 3 sheets $19.50", customItemFromInput({
+  type: "kiss-cut", finish: "Matte vinyl white", size: "5", stickerCount: 100, sheetSize: "A3",
+  stickerWidthCm: 5, stickerHeightCm: 5, files: kissFile,
+})?.lineCents, 1950);
+check("kiss A6 9x9 too big -> blocked", customItemFromInput({
+  type: "kiss-cut", finish: "Matte vinyl white", size: "5", stickerCount: 1, sheetSize: "A6",
+  stickerWidthCm: 9, stickerHeightCm: 9, files: kissFile,
+}), null);
+check("kiss rotated fit A6 12x7 = 1/sheet", customItemFromInput({
+  type: "kiss-cut", finish: "Matte vinyl white", size: "5", stickerCount: 2, sheetSize: "A6",
+  stickerWidthCm: 12, stickerHeightCm: 7, files: kissFile,
+})?.lineCents, 510);
 check("kiss no sheet size -> blocked", customItemFromInput({
   type: "kiss-cut", finish: "Matte vinyl white", size: "5", stickerCount: 10,
-  files: [{ name: "a.png", size: 1, type: "image/png" }],
+  stickerWidthCm: 5, stickerHeightCm: 5, files: kissFile,
 }), null);
-check("kiss no file -> blocked", customItemFromInput({
-  type: "kiss-cut", finish: "Matte vinyl white", size: "5", stickerCount: 10, sheetSize: "A6", files: [],
+check("kiss no sticker size -> blocked (old carts drop)", customItemFromInput({
+  type: "kiss-cut", finish: "Matte vinyl white", size: "5", stickerCount: 10, sheetSize: "A6",
+  files: kissFile,
+}), null);
+check("kiss no file -> still built, files empty", customItemFromInput({
+  type: "kiss-cut", finish: "Matte vinyl white", size: "5", stickerCount: 2, sheetSize: "A6",
+  stickerWidthCm: 5, stickerHeightCm: 5, files: [],
 })?.custom?.files.length === 0, true);
 // Die-cut unit prices (the per-sticker rates kiss-cut no longer uses).
 check("die 5.5cm matte unit (half cent)", stickerUnitCents("Matte vinyl white", "5.5"), 72.5);
@@ -83,7 +99,8 @@ check("packs 2 x 4 matte", packs2?.lineCents, 2 * (280 + 150));
 check("size options 4-10", sizeOptions(10), ["4", "4.5", "5", "5.5", "6", "6.5", "7", "7.5", "8", "8.5", "9", "9.5", "10"]);
 
 // --- recompute / merge ---
-// Merging two identical kiss-cut A6 lines = 2 sheets at the flat fee.
+// Merging two identical kiss-cut A6 lines (2 stickers each) = 4 stickers
+// = 2 sheets at the sheet fee.
 const merged = mergeItems([kissA6!], [kissA6!]);
 check("merge same line", merged.length, 1);
 check("merge quantity (sheets)", merged[0].quantity, 2);
@@ -91,7 +108,7 @@ check("item count", itemCount(merged), 2);
 check("merge recomputes the line", merged[0].lineCents, 510);
 
 // --- spot checks from the brief ---
-check("SPOT 10 matte kiss-cut A6 = SGD $2.55", formatCents(kissA6!.lineCents), "SGD $2.55");
+check("SPOT 2 matte kiss-cut A6 5x5 = SGD $2.55", formatCents(kissA6!.lineCents), "SGD $2.55");
 check("SPOT die 5.5cm matte x10 = SGD $7.25", formatCents(die55!.lineCents), "SGD $7.25");
 check("SPOT 2 NFC = SGD $10.20", formatCents(fixedItemFromCatalog("nfc-keychains", "4x4", 2)!.lineCents), "SGD $10.20");
 check("unit format whole cent", formatUnitCents(70), "SGD $0.70");

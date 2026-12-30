@@ -25,27 +25,33 @@ export function formatSGD(amount: number): string {
 }
 
 // ---- Kiss-cut sticker pricing -------------------------------------------
-// Kiss-cut stickers are ordered BY SHEET at a flat rate: one fee per sheet,
-// whatever the number of stickers on it (Nelson, 5 Dec 2026 — the old
-// $0.20 per sticker is gone, the price was running too high). The vinyl
-// type, sticker size and shape are still chosen — they decide what gets
-// printed and how Nelson lays the sheet out — but they do not change the
-// price. There is NO fit restriction: whatever count the customer types
-// is accepted, and Nelson sorts out the layout with them if it cannot be
-// done on the picked size.
+// Kiss-cut stickers are ordered BY SHEET: a flat fee per sheet (A6 $2.55 /
+// A5 $3.45 / A4 $4.55 / A3 $6.50 — Nelson, 5 Dec 2026). Since 30 Dec 2026
+// the customer also gives the sticker size (width x height, cm) and the
+// quantity, and the site works out how many stickers fit on one sheet from
+// the Cricut Print Then Cut cut area (the printable/cuttable area inside
+// the sensor marks — smaller than the sheet). Sheets needed =
+// ceil(quantity / stickers-per-sheet); charge = sheets x sheet fee. A
+// sticker too big for the cut area in both orientations cannot be ordered
+// on that sheet size.
 
-/** Kiss-cut sheet sizes, in mm, with the fee charged for that sheet. */
+/** Kiss-cut sheet sizes, in mm, with the fee charged for that sheet and the
+    Cricut Print Then Cut cut area in cm. A4/A3 cut areas are Cricut's
+    official figures; A6/A5 lose the same border (2.7cm width, ~2.72cm
+    height) as A4. */
 export type SheetSize = "A6" | "A5" | "A4" | "A3";
 export const SHEET_SIZES: {
   size: SheetSize;
   widthMm: number;
   heightMm: number;
   feeCents: number;
+  cutWidthCm: number;
+  cutHeightCm: number;
 }[] = [
-  { size: "A6", widthMm: 105, heightMm: 148, feeCents: 255 },
-  { size: "A5", widthMm: 148, heightMm: 210, feeCents: 345 },
-  { size: "A4", widthMm: 210, heightMm: 297, feeCents: 455 },
-  { size: "A3", widthMm: 297, heightMm: 420, feeCents: 650 },
+  { size: "A6", widthMm: 105, heightMm: 148, feeCents: 255, cutWidthCm: 7.8, cutHeightCm: 12.08 },
+  { size: "A5", widthMm: 148, heightMm: 210, feeCents: 345, cutWidthCm: 12.1, cutHeightCm: 18.28 },
+  { size: "A4", widthMm: 210, heightMm: 297, feeCents: 455, cutWidthCm: 18.3, cutHeightCm: 26.98 },
+  { size: "A3", widthMm: 297, heightMm: 420, feeCents: 650, cutWidthCm: 27, cutHeightCm: 39.2 },
 ];
 
 export function isSheetSize(value: string): value is SheetSize {
@@ -57,6 +63,9 @@ export function sheetFeeCentsFor(size: SheetSize): number {
   return SHEET_SIZES.find((s) => s.size === size)?.feeCents ?? 0;
 }
 
+/** Gap left between stickers when laying out a sheet, in cm. */
+export const KISS_CUT_GAP_CM = 0.5;
+
 const KISS_CUT_BASE_SIZE_CM = 5;
 
 /** Parse a size string ("5", "5.5") into cm; falls back to the 5cm floor. */
@@ -66,19 +75,61 @@ export function kissCutSizeCm(size: string): number {
 }
 
 /**
- * Kiss-cut order total in whole cents: the picked sheet size's flat fee —
- * one fee per sheet, whatever the sticker count. Null without a sticker
- * count or a picked sheet size. There is no fit check — any count is
- * accepted and Nelson sorts out the layout.
+ * How many stickers of widthCm x heightCm fit on one sheet of the given
+ * size, laid out in a grid with KISS_CUT_GAP_CM between stickers. Tries
+ * the sticker rotated 90 degrees too and takes the better fit. 0 when the
+ * sticker is bigger than the cut area in both orientations (or the size
+ * is not a positive number).
  */
-export function kissCutTotalCents(
+export function stickersPerSheet(
+  sheetSize: string,
+  widthCm: number,
+  heightCm: number
+): number {
+  const sheet = SHEET_SIZES.find((s) => s.size === sheetSize);
+  if (!sheet) return 0;
+  const w = Number(widthCm);
+  const h = Number(heightCm);
+  if (!Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0) return 0;
+  const fit = (sw: number, sh: number) =>
+    Math.floor((sheet.cutWidthCm + KISS_CUT_GAP_CM) / (sw + KISS_CUT_GAP_CM)) *
+    Math.floor((sheet.cutHeightCm + KISS_CUT_GAP_CM) / (sh + KISS_CUT_GAP_CM));
+  return Math.max(fit(w, h), fit(h, w));
+}
+
+/**
+ * Sheets needed for stickerCount stickers of widthCm x heightCm on the
+ * given sheet size. Null when the count is missing or the sticker does
+ * not fit the sheet at all.
+ */
+export function sheetsNeeded(
   stickerCount: number,
-  sheetSize: string
+  sheetSize: string,
+  widthCm: number,
+  heightCm: number
 ): number | null {
   const count = Math.floor(Number(stickerCount));
   if (!Number.isFinite(count) || count < 1) return null;
+  const perSheet = stickersPerSheet(sheetSize, widthCm, heightCm);
+  if (perSheet < 1) return null;
+  return Math.ceil(count / perSheet);
+}
+
+/**
+ * Kiss-cut order total in whole cents: sheets needed x the sheet fee.
+ * Null without a sticker count, a picked sheet size, a sticker size, or
+ * when the sticker is too big for the sheet.
+ */
+export function kissCutTotalCents(
+  stickerCount: number,
+  sheetSize: string,
+  widthCm: number,
+  heightCm: number
+): number | null {
   if (!isSheetSize(sheetSize)) return null;
-  return sheetFeeCentsFor(sheetSize);
+  const sheets = sheetsNeeded(stickerCount, sheetSize, widthCm, heightCm);
+  if (sheets === null) return null;
+  return sheets * sheetFeeCentsFor(sheetSize);
 }
 
 // ---- NFC keychain pricing ----------------------------------------------

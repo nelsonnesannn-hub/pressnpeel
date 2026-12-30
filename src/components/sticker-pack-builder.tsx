@@ -4,16 +4,16 @@
 //
 // A pack is a box the customer fills: they add items one by one, each item
 // either a set of die-cut stickers (vinyl, size, count, shape) or a
-// kiss-cut sheet (sheet size, vinyl, size, count, shape, design files,
-// layout notes — the new kiss-cut rules: no fit blocking, count is the
-// typed number, flat rate: one sheet fee, whatever the sticker count). A
+// kiss-cut item (sheet size, vinyl, sticker width + height, count, shape,
+// design files, layout notes — priced sheets-needed x sheet fee from the
+// Cricut cut area; too big for the sheet blocks adding). A
 // pack can be only die-cut, only kiss-cut, or a mix. They check out the
 // whole pack as one order.
 //
 // Pricing: each item at its own rate, then the $1.50 pack fee once on top
 // of the whole pack. Pack total = sum of items + $1.50. Each kiss-cut
-// sheet's flat fee is inside that sheet's price, so the total shown here
-// is the all-in total the customer pays.
+// item's sheet fees are inside its price, so the total shown here is the
+// all-in total the customer pays.
 //
 // Backing options are out of scope — there are no backing choices here.
 import Link from "next/link";
@@ -35,11 +35,14 @@ import {
   SHEET_SIZES,
   kissCutTotalCents,
   sheetFeeCentsFor,
+  sheetsNeeded,
+  stickersPerSheet,
   type SheetSize,
 } from "@/lib/pricing";
 import { stageFilesWithMeta } from "@/lib/upload-client";
 import { stockKeyForCustom } from "@/lib/stock-keys";
 import { useCart } from "./cart-store";
+import { KissCutSpillHint } from "./kiss-cut-spill-hint";
 import { flagsFor, useStock } from "./use-stock";
 
 const FINISH_LABELS = Object.keys(FINISH_BASE_CENTS);
@@ -113,7 +116,12 @@ type DraftItem = {
 /** All-in price of one pack item, sheet fee included for kiss-cut sheets. */
 function itemPriceCents(item: PackItem): number | null {
   if (item.kind === "kiss-cut") {
-    return kissCutTotalCents(item.stickerCount, item.sheetSize ?? "A6");
+    return kissCutTotalCents(
+      item.stickerCount,
+      item.sheetSize ?? "",
+      item.stickerWidthCm ?? 0,
+      item.stickerHeightCm ?? 0
+    );
   }
   const unit = stickerUnitCents(item.finish, item.sizeCm);
   if (unit === null) return null;
@@ -131,6 +139,8 @@ export default function StickerPackBuilder({
   const [size, setSize] = useState("5");
   const [count, setCount] = useState("10");
   const [sheetSize, setSheetSize] = useState<SheetSize>("A6");
+  const [stickerWidth, setStickerWidth] = useState("5");
+  const [stickerHeight, setStickerHeight] = useState("5");
   const [shape, setShape] = useState("");
   const [layoutNotes, setLayoutNotes] = useState("");
   const [files, setFiles] = useState<File[]>([]);
@@ -151,16 +161,28 @@ export default function StickerPackBuilder({
   const sizeCm = Number.parseFloat(size) || 5;
   const packsNum = Math.max(1, Math.floor(Number(packs)) || 1);
 
-  // Price of the item being configured, sheet fee included for kiss-cut.
+  const widthCm = Number.parseFloat(stickerWidth);
+  const heightCm = Number.parseFloat(stickerHeight);
+  const perSheet =
+    addKind === "kiss-cut"
+      ? stickersPerSheet(sheetSize, widthCm, heightCm)
+      : 0;
+  const draftSheets =
+    addKind === "kiss-cut"
+      ? sheetsNeeded(countNum, sheetSize, widthCm, heightCm)
+      : null;
+  const tooBig = addKind === "kiss-cut" && perSheet < 1;
+
+  // Price of the item being configured, sheet fees included for kiss-cut.
   const draftPriceCents = useMemo(() => {
     if (addKind === "kiss-cut") {
-      return kissCutTotalCents(countNum, sheetSize);
+      return kissCutTotalCents(countNum, sheetSize, widthCm, heightCm);
     }
     if (!isFinish(finish)) return null;
     const unit = stickerUnitCents(finish, sizeCm);
     if (unit === null) return null;
     return Math.round(countNum * unit);
-  }, [addKind, countNum, sheetSize, finish, sizeCm]);
+  }, [addKind, countNum, sheetSize, finish, sizeCm, widthCm, heightCm]);
 
   // All-in pack total: items (sheet fees included) + the $1.50 pack fee
   // once, times the number of packs. No total on an empty pack — the
@@ -197,6 +219,12 @@ export default function StickerPackBuilder({
       setError("Please select a vinyl finish for this item.");
       return;
     }
+    if (tooBig) {
+      setError(
+        "That sticker is too big for this sheet size — pick a bigger sheet."
+      );
+      return;
+    }
     if (files.length === 0) {
       setError(
         "Please attach a design image for this item — a design image is required. Orders without an accurate design image will be cancelled."
@@ -213,6 +241,9 @@ export default function StickerPackBuilder({
         sizeCm,
         stickerCount: countNum,
         sheetSize: addKind === "kiss-cut" ? sheetSize : undefined,
+        stickerWidthCm: addKind === "kiss-cut" ? widthCm : undefined,
+        stickerHeightCm: addKind === "kiss-cut" ? heightCm : undefined,
+        sheets: addKind === "kiss-cut" ? draftSheets ?? undefined : undefined,
         shape: shape.trim() || undefined,
         notes:
           addKind === "kiss-cut" && layoutNotes.trim()
@@ -365,15 +396,17 @@ export default function StickerPackBuilder({
                 >
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-white">
-                      {item.kind === "kiss-cut" ? "Kiss-cut sheet" : "Die-cut stickers"}
+                      {item.kind === "kiss-cut" ? "Kiss-cut stickers" : "Die-cut stickers"}
                     </p>
                     <p className="mt-0.5 text-xs leading-relaxed text-slate-300">
                       {packItemSummary(item)}
                     </p>
                     {item.kind === "kiss-cut" ? (
                       <p className="mt-0.5 text-xs text-slate-400">
-                        Includes the {formatCents(sheetFeeCentsFor(item.sheetSize ?? "A6"))}{" "}
-                        {item.sheetSize} sheet fee.
+                        {item.sheets} × {item.sheetSize} sheet
+                        {item.sheets === 1 ? "" : "s"} at{" "}
+                        {formatCents(sheetFeeCentsFor(item.sheetSize ?? "A6"))}{" "}
+                        per sheet.
                       </p>
                     ) : null}
                   </div>
@@ -454,10 +487,61 @@ export default function StickerPackBuilder({
             </div>
             <p className="mt-2 text-xs text-slate-400">
               Pick the sheet your stickers go on — the fee above is per sheet.
-              In the layout notes below, please list the size and measurements
-              of your stickers. Nelson will confirm the layout with you before
+              Tell us your sticker size below and we work out how many sheets
+              you need. Nelson will confirm the layout with you before
               printing.
             </p>
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+            <label className="block">
+              <span className="mb-2 block text-sm font-medium text-slate-300">
+                Sticker width (cm)
+              </span>
+              <input
+                type="number"
+                min={0.1}
+                step={0.1}
+                value={stickerWidth}
+                onChange={(e) => setStickerWidth(e.target.value)}
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-[#FFD60A] focus:outline-none"
+              />
+            </label>
+            <label className="block">
+              <span className="mb-2 block text-sm font-medium text-slate-300">
+                Sticker height (cm)
+              </span>
+              <input
+                type="number"
+                min={0.1}
+                step={0.1}
+                value={stickerHeight}
+                onChange={(e) => setStickerHeight(e.target.value)}
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-[#FFD60A] focus:outline-none"
+              />
+            </label>
+          </div>
+            {tooBig ? (
+              <p className="mt-3 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+                That sticker is too big for this sheet size — pick a bigger
+                sheet.
+              </p>
+            ) : (
+              <p className="mt-3 text-sm text-slate-300">
+                {perSheet} sticker{perSheet === 1 ? "" : "s"} fit per{" "}
+                {sheetSize} sheet · {countNum} sticker
+                {countNum === 1 ? "" : "s"} = {draftSheets} sheet
+                {draftSheets === 1 ? "" : "s"}
+              </p>
+            )}
+            {!tooBig ? (
+              <KissCutSpillHint
+                count={countNum}
+                perSheet={perSheet}
+                sheets={draftSheets}
+                sheetSize={sheetSize}
+                sheetFeeCents={sheetFeeCentsFor(sheetSize)}
+                onUse={(n) => setCount(String(n))}
+              />
+            ) : null}
           </div>
         ) : null}
 
@@ -533,13 +617,13 @@ export default function StickerPackBuilder({
             <span className="mb-2 block text-sm font-medium text-slate-300">
               Layout{" "}
               <span className="text-slate-400">
-                (please list the size and measurements of your stickers and sheet)
+                (shape, layout, anything else about your stickers)
               </span>
             </span>
             <textarea
               value={layoutNotes}
               onChange={(e) => setLayoutNotes(e.target.value)}
-              placeholder="e.g. stickers 4cm wide x 3cm tall, 12 on one A6 sheet. Upload a reference image with measurements if you have one."
+              placeholder="e.g. round stickers, mixed designs on each sheet. Upload a reference image if you have one."
               rows={2}
               className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white placeholder:text-slate-600 focus:border-[#FFD60A] focus:outline-none"
             />
@@ -566,8 +650,9 @@ export default function StickerPackBuilder({
                 {addKind === "kiss-cut" ? (
                   <span className="text-slate-400">
                     {" "}
-                    — flat {formatCents(sheetFeeCentsFor(sheetSize))} per{" "}
-                    {sheetSize} sheet
+                    — {draftSheets} × {sheetSize} sheet
+                    {draftSheets === 1 ? "" : "s"} at{" "}
+                    {formatCents(sheetFeeCentsFor(sheetSize))} per sheet
                   </span>
                 ) : (
                   <span className="text-slate-400">
@@ -584,7 +669,7 @@ export default function StickerPackBuilder({
           <button
             type="button"
             onClick={handleAddItem}
-            disabled={uploading || stockBlocked}
+            disabled={uploading || stockBlocked || tooBig}
             className="rounded-xl px-5 py-2.5 text-sm font-semibold text-slate-950 disabled:cursor-not-allowed disabled:opacity-50"
             style={{ backgroundColor: "#FFD60A" }}
           >
